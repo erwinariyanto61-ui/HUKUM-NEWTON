@@ -1,0 +1,2629 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MPI IPA SMP - Hukum Newton 1, 2 & 3 | Erwin Ariyanto, S.Pd</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Nunito & Plus Jakarta Sans untuk keterbacaan tinggi di PID -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Nunito"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Nunito', sans-serif;
+    }
+
+    /* Efek tombol ramah sentuhan Papan Interaktif Digital (PID) */
+    .btn-pid {
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      touch-action: manipulation;
+    }
+    .btn-pid:active {
+      transform: scale(0.96);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 999px;
+    }
+
+    /* Print Styles untuk Cetak Kartu Laporan & Refleksi */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printable-area, #printable-area * {
+        visibility: visible;
+      }
+      #printable-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #ffffff !important;
+        box-shadow: none !important;
+        border: 2px solid #cbd5e1 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== GLOBAL TOAST MESSAGE BOX ==================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== HEADER NAVIGASI UTAMA ==================== -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand / Judul MPI -->
+      <div onclick="navigateTo('identitas')" class="flex items-center gap-3 cursor-pointer">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-700 via-emerald-600 to-rose-600 flex items-center justify-center text-white shadow-md font-display font-black text-lg">
+          F=ma
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">IPA | FISIKA</span>
+            <span class="hidden sm:inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">SMP Kelas 8</span>
+          </div>
+          <h1 class="text-base sm:text-lg font-black text-slate-900 leading-tight">Hukum Newton 1, 2 &amp; 3</h1>
+        </div>
+      </div>
+
+      <!-- Menu Navigasi 6 Halaman -->
+      <nav class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto py-1 max-w-full">
+        <button data-nav="login" onclick="navigateTo('login')" class="nav-btn btn-pid px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 whitespace-nowrap">
+          <span>👤</span><span>Login</span>
+        </button>
+        <button data-nav="identitas" onclick="navigateTo('identitas')" class="nav-btn btn-pid px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 whitespace-nowrap">
+          <span>🏫</span><span>Identitas</span>
+        </button>
+        <button data-nav="materi" onclick="navigateTo('materi')" class="nav-btn btn-pid px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 whitespace-nowrap">
+          <span>📘</span><span>Materi</span>
+        </button>
+        <button data-nav="game" onclick="navigateTo('game')" class="nav-btn btn-pid px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 whitespace-nowrap">
+          <span>🎮</span><span>Game PID</span>
+        </button>
+        <button data-nav="latihan" onclick="navigateTo('latihan')" class="nav-btn btn-pid px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 whitespace-nowrap">
+          <span>📝</span><span>Soal Latihan</span>
+        </button>
+        <button data-nav="refleksi" onclick="navigateTo('refleksi')" class="nav-btn btn-pid px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 whitespace-nowrap">
+          <span>🌟</span><span>Refleksi</span>
+        </button>
+      </nav>
+
+      <!-- Profil Siswa Aktif & Kontrol Audio -->
+      <div class="flex items-center gap-2">
+        <div onclick="navigateTo('login')" title="Klik untuk ganti siswa" class="cursor-pointer bg-slate-100 hover:bg-blue-50 border border-slate-200 px-3 py-1.5 rounded-xl flex items-center gap-2 transition">
+          <div id="header-avatar" class="w-7 h-7 rounded-full bg-blue-700 text-white font-black text-xs flex items-center justify-center">?</div>
+          <div class="text-left leading-tight">
+            <p id="header-student-name" class="text-xs font-extrabold text-slate-800 max-w-[115px] truncate">Belum Login</p>
+            <p id="header-student-class" class="text-[11px] font-semibold text-slate-500">Pilih 8A–8C</p>
+          </div>
+        </div>
+
+        <button id="audio-toggle-btn" onclick="toggleAudio()" title="Suara Efek On/Off" class="btn-pid w-10 h-10 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 flex items-center justify-center font-bold shadow-sm">
+          <span id="audio-icon" class="text-lg">🔊</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7">
+
+    <!-- ======================================================================= -->
+    <!-- HALAMAN 1: LOGIN SISWA & GURU PID                                       -->
+    <!-- ======================================================================= -->
+    <section id="page-login" class="page-section">
+      <div class="max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <!-- Kartu Sambutan & Visual Hukum Newton -->
+        <div class="lg:col-span-5 bg-gradient-to-br from-slate-900 via-blue-900 to-slate-800 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+          <div class="absolute -right-10 -top-10 w-40 h-40 bg-blue-500/20 rounded-full"></div>
+          <div class="absolute -left-10 -bottom-10 w-40 h-40 bg-rose-500/20 rounded-full"></div>
+
+          <span class="inline-block px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black tracking-wide mb-3">
+            IPA | FISIKA • SIR ISAAC NEWTON
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black leading-tight mb-2">
+            HUKUM NEWTON <span class="text-sky-400">1</span>, <span class="text-emerald-400">2</span> &amp; <span class="text-rose-400">3</span>
+          </h2>
+          <p class="text-slate-300 text-sm leading-relaxed mb-5">
+            Tiga hukum dasar yang menjelaskan gerak benda di sekitar kita. Masuk menggunakan identitas kelasmu untuk memulai simulasi fisika, duel game 2 layar PID, dan evaluasi mandiri.
+          </p>
+
+          <!-- Ringkasan 3 Hukum -->
+          <div class="space-y-2 text-xs font-extrabold">
+            <div class="flex items-center justify-between bg-blue-950/80 border border-blue-700/60 px-3.5 py-2.5 rounded-xl">
+              <span class="text-sky-300">1. Hukum Kelembaman</span>
+              <span class="bg-blue-700 px-2.5 py-0.5 rounded-lg text-white">ΣF = 0</span>
+            </div>
+            <div class="flex items-center justify-between bg-emerald-950/80 border border-emerald-700/60 px-3.5 py-2.5 rounded-xl">
+              <span class="text-emerald-300">2. Hukum Percepatan</span>
+              <span class="bg-emerald-700 px-2.5 py-0.5 rounded-lg text-white">ΣF = m · a</span>
+            </div>
+            <div class="flex items-center justify-between bg-rose-950/80 border border-rose-700/60 px-3.5 py-2.5 rounded-xl">
+              <span class="text-rose-300">3. Hukum Aksi – Reaksi</span>
+              <span class="bg-rose-700 px-2.5 py-0.5 rounded-lg text-white">F_aksi = -F_reaksi</span>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-white/15 text-xs text-slate-300">
+            <p class="font-bold text-white">Penyusun: Erwin Ariyanto, S.Pd</p>
+            <p>SMPN 1 Kelumpang Barat</p>
+          </div>
+        </div>
+
+        <!-- Form Login Siswa (Kelas 8A, 8B, 8C & Absen 1-27) -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-200">
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <h3 class="text-xl sm:text-2xl font-black text-slate-900">Login Peserta Didik</h3>
+              <p class="text-sm text-slate-500">Pilih kelas (8A–8C) dan nomor absen (1–27).</p>
+            </div>
+            <span class="text-3xl">🧑‍🎓</span>
+          </div>
+
+          <form id="login-form" onsubmit="handleStudentLogin(event)" class="space-y-4">
+            <!-- Input Nama Lengkap -->
+            <div>
+              <label for="input-nama" class="block text-sm font-extrabold text-slate-700 mb-1.5">Nama Lengkap Siswa</label>
+              <input type="text" id="input-nama" required placeholder="Ketik nama lengkapmu di sini..."
+                class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-blue-600 focus:outline-none text-base font-bold text-slate-800 transition" />
+            </div>
+
+            <!-- Pilihan Kelas Khusus 8A, 8B, 8C -->
+            <div>
+              <label class="block text-sm font-extrabold text-slate-700 mb-1.5">Pilih Kelas</label>
+              <input type="hidden" id="input-kelas" required />
+              <div class="grid grid-cols-3 gap-3">
+                <button type="button" onclick="selectClassOption('8A')" id="cls-btn-8A"
+                  class="cls-btn btn-pid py-3.5 px-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-blue-50 font-black text-lg text-slate-800">
+                  Kelas 8A
+                </button>
+                <button type="button" onclick="selectClassOption('8B')" id="cls-btn-8B"
+                  class="cls-btn btn-pid py-3.5 px-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-blue-50 font-black text-lg text-slate-800">
+                  Kelas 8B
+                </button>
+                <button type="button" onclick="selectClassOption('8C')" id="cls-btn-8C"
+                  class="cls-btn btn-pid py-3.5 px-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-blue-50 font-black text-lg text-slate-800">
+                  Kelas 8C
+                </button>
+              </div>
+            </div>
+
+            <!-- Pilihan Nomor Absen 1 sampai 27 -->
+            <div>
+              <label for="input-absen" class="block text-sm font-extrabold text-slate-700 mb-1.5">Nomor Absen (1 – 27)</label>
+              <select id="input-absen" required
+                class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-blue-600 focus:outline-none text-base font-bold text-slate-800 bg-white transition">
+                <option value="">-- Pilih Nomor Absen (1 s.d. 27) --</option>
+              </select>
+            </div>
+
+            <!-- Tombol Masuk & Demo PID -->
+            <div class="pt-2 flex flex-col sm:flex-row gap-3">
+              <button type="submit" class="btn-pid flex-1 bg-gradient-to-r from-blue-700 to-emerald-600 hover:from-blue-800 hover:to-emerald-700 text-white font-black text-base py-4 px-6 rounded-2xl shadow-lg flex items-center justify-center gap-2">
+                <span>🚀</span>
+                <span>Masuk Belajar</span>
+              </button>
+
+              <button type="button" onclick="loginAsDemo()" class="btn-pid bg-amber-100 hover:bg-amber-200 text-amber-950 font-black text-sm sm:text-base py-4 px-5 rounded-2xl border-2 border-amber-300 flex items-center justify-center gap-2">
+                <span>🖥️</span>
+                <span>Mode Demo / Guru PID</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Status Sesi Aktif -->
+          <div id="login-status-box" class="mt-5 p-4 rounded-2xl bg-blue-50 border border-blue-200 hidden items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="text-2xl">✅</span>
+              <div>
+                <p class="text-xs font-extrabold text-blue-700 uppercase">Siswa Aktif</p>
+                <p id="login-status-text" class="text-sm font-black text-slate-900"></p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="logoutStudent()" class="btn-pid px-3 py-2 bg-rose-100 text-rose-700 text-xs font-extrabold rounded-xl">Keluar</button>
+              <button onclick="navigateTo('materi')" class="btn-pid px-4 py-2 bg-blue-700 text-white text-xs font-extrabold rounded-xl">Materi →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- HALAMAN 2: IDENTITAS MPI                                                -->
+    <!-- ======================================================================= -->
+    <section id="page-identitas" class="page-section hidden">
+      <div class="bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden">
+        <!-- Banner Identitas -->
+        <div class="bg-gradient-to-r from-slate-900 via-blue-900 to-emerald-800 p-6 sm:p-10 text-white">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400 text-slate-950 text-xs sm:text-sm font-black mb-3">
+            <span>IPA | FISIKA</span>
+            <span>•</span>
+            <span>KURIKULUM MERDEKA</span>
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-black tracking-tight mb-2">
+            HUKUM NEWTON 1, 2 &amp; 3
+          </h2>
+          <p class="text-amber-300 text-base sm:text-lg font-extrabold">
+            Tiga Hukum Dasar yang Menjelaskan Gerak Benda di Sekitar Kita
+          </p>
+        </div>
+
+        <div class="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Profil Penyusun & Mata Pelajaran -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="bg-gradient-to-br from-blue-50 to-slate-50 border-2 border-blue-200 rounded-3xl p-6">
+              <div class="flex items-center gap-4 mb-4">
+                <div class="w-16 h-16 rounded-2xl bg-blue-800 text-white flex items-center justify-center text-3xl shadow-md">
+                  👨‍🏫
+                </div>
+                <div>
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-blue-800 bg-blue-100 px-2.5 py-0.5 rounded-full">Penyusun / Pengembang</span>
+                  <h3 class="text-xl sm:text-2xl font-black text-slate-900 mt-1">Erwin Ariyanto, S.Pd</h3>
+                  <p class="text-sm font-bold text-slate-600">SMPN 1 Kelumpang Barat</p>
+                </div>
+              </div>
+
+              <div class="space-y-2.5 text-sm border-t border-blue-200 pt-4">
+                <div class="flex justify-between py-2 px-3.5 bg-white rounded-xl border border-slate-100">
+                  <span class="font-semibold text-slate-500">Mata Pelajaran</span>
+                  <span class="font-extrabold text-slate-900">Ilmu Pengetahuan Alam (IPA)</span>
+                </div>
+                <div class="flex justify-between py-2 px-3.5 bg-white rounded-xl border border-slate-100">
+                  <span class="font-semibold text-slate-500">Materi Pokok</span>
+                  <span class="font-extrabold text-blue-800">Hukum Newton 1, 2 &amp; 3</span>
+                </div>
+                <div class="flex justify-between py-2 px-3.5 bg-white rounded-xl border border-slate-100">
+                  <span class="font-semibold text-slate-500">Jenjang / Kelas</span>
+                  <span class="font-extrabold text-slate-900">SMP / Kelas 8 (8A, 8B, 8C)</span>
+                </div>
+                <div class="flex justify-between py-2 px-3.5 bg-white rounded-xl border border-slate-100">
+                  <span class="font-semibold text-slate-500">Semester</span>
+                  <span class="font-extrabold text-slate-900">1 (Ganjil)</span>
+                </div>
+              </div>
+            </div>
+
+            <button onclick="navigateTo('materi')" class="btn-pid w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-blue-700 to-emerald-600 hover:from-blue-800 hover:to-emerald-700 text-white font-black text-lg shadow-lg flex items-center justify-center gap-3">
+              <span>📘</span>
+              <span>Mulai Belajar Materi</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <!-- Tujuan Pembelajaran & Petunjuk PID -->
+          <div class="lg:col-span-7 space-y-5">
+            <div class="bg-white border-2 border-slate-100 rounded-3xl p-6 shadow-sm">
+              <h3 class="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2 mb-4">
+                <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg">🎯</span>
+                <span>Tujuan Pembelajaran</span>
+              </h3>
+              <ul class="space-y-3 text-sm sm:text-base text-slate-700">
+                <li class="flex items-start gap-3 p-3 rounded-2xl bg-blue-50/70 border border-blue-100">
+                  <span class="w-6 h-6 rounded-full bg-blue-700 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+                  <span>Menjelaskan konsep <strong>Hukum Newton 1 (Kelembaman/Inersia)</strong> dengan rumus <code class="font-black text-blue-800">ΣF = 0</code> serta contohnya dalam kehidupan sehari-hari.</span>
+                </li>
+                <li class="flex items-start gap-3 p-3 rounded-2xl bg-emerald-50/70 border border-emerald-100">
+                  <span class="w-6 h-6 rounded-full bg-emerald-700 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                  <span>Menganalisis hubungan antara gaya, massa, dan percepatan pada <strong>Hukum Newton 2</strong> (<code class="font-black text-emerald-800">ΣF = m · a</code>) melalui simulasi laboratorium virtual.</span>
+                </li>
+                <li class="flex items-start gap-3 p-3 rounded-2xl bg-rose-50/70 border border-rose-100">
+                  <span class="w-6 h-6 rounded-full bg-rose-700 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+                  <span>Mengidentifikasi pasangan gaya <strong>Hukum Newton 3 (Aksi – Reaksi)</strong> (<code class="font-black text-rose-800">F_aksi = -F_reaksi</code>) yang bekerja pada dua benda berbeda.</span>
+                </li>
+                <li class="flex items-start gap-3 p-3 rounded-2xl bg-amber-50/70 border border-amber-100">
+                  <span class="w-6 h-6 rounded-full bg-amber-600 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">4</span>
+                  <span>Menerapkan <strong>Satuan SI</strong> (Newton, kilogram, m/s²) dalam pemecahan soal fisika sederhana.</span>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Petunjuk Penggunaan di PID -->
+            <div class="bg-slate-900 text-white rounded-3xl p-5 space-y-2">
+              <h4 class="text-sm sm:text-base font-black text-amber-400 flex items-center gap-2">
+                <span>🖥️</span>
+                <span>Petunjuk Penggunaan di Papan Interaktif Digital (PID) &amp; Perangkat Siswa</span>
+              </h4>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Gunakan navigasi atas untuk berpindah antarbagian. Pada menu <strong>Game PID</strong>, aktifkan <strong>Mode 2 Layar PID</strong> agar dua siswa dapat maju ke depan kelas dan berlomba secara bersamaan di sisi kiri dan kanan layar!
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- HALAMAN 3: MATERI INTERAKTIF (SESUAI 100% INFOGRAFIS HUKUM NEWTON)      -->
+    <!-- ======================================================================= -->
+    <section id="page-materi" class="page-section hidden space-y-6">
+      <!-- Header Materi & Tab Selector -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-slate-200">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-slate-900 text-amber-400">Sir Isaac Newton (1642–1727)</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">Hukum Newton 1, 2 &amp; 3</h2>
+            <p class="text-sm text-slate-600">Tiga hukum dasar yang menjelaskan gerak benda di sekitar kita.</p>
+          </div>
+        </div>
+
+        <!-- 4 Tab Materi Utama (Warna sesuai infografis: Biru, Hijau, Merah, Kuning/Slate) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <button onclick="switchMateriTab(1)" id="mat-tab-btn-1" class="mat-tab-btn btn-pid py-3.5 px-4 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 border-2">
+            <span class="w-6 h-6 rounded-full bg-blue-700 text-white text-xs flex items-center justify-center">1</span>
+            <span>Hukum Newton 1</span>
+          </button>
+          <button onclick="switchMateriTab(2)" id="mat-tab-btn-2" class="mat-tab-btn btn-pid py-3.5 px-4 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 border-2">
+            <span class="w-6 h-6 rounded-full bg-emerald-700 text-white text-xs flex items-center justify-center">2</span>
+            <span>Hukum Newton 2</span>
+          </button>
+          <button onclick="switchMateriTab(3)" id="mat-tab-btn-3" class="mat-tab-btn btn-pid py-3.5 px-4 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 border-2">
+            <span class="w-6 h-6 rounded-full bg-rose-700 text-white text-xs flex items-center justify-center">3</span>
+            <span>Hukum Newton 3</span>
+          </button>
+          <button onclick="switchMateriTab(4)" id="mat-tab-btn-4" class="mat-tab-btn btn-pid py-3.5 px-4 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 border-2">
+            <span>📋</span>
+            <span>Ringkasan &amp; Satuan SI</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 1: HUKUM NEWTON 1 — HUKUM KELEMBAMAN (INERSIA) [TEMA BIRU]        -->
+      <!-- ===================================================================== -->
+      <div id="mat-tab-1" class="mat-tab-content space-y-6">
+        <div class="bg-white rounded-3xl border-2 border-blue-200 shadow-md overflow-hidden">
+          <!-- Banner Judul Hukum 1 -->
+          <div class="bg-blue-800 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-full bg-white text-blue-800 font-black text-xl flex items-center justify-center shadow">1</span>
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-blue-200">HUKUM NEWTON 1</span>
+                <h3 class="text-xl sm:text-2xl font-black">HUKUM KELEMBAMAN (INERSIA)</h3>
+              </div>
+            </div>
+            <div class="bg-blue-950/80 border border-blue-400 px-5 py-2 rounded-2xl font-black text-xl sm:text-2xl text-amber-300">
+              ΣF = 0
+            </div>
+          </div>
+
+          <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Kiri: Penjelasan & Rumus -->
+            <div class="lg:col-span-4 space-y-4">
+              <div class="bg-blue-50 border-2 border-blue-200 rounded-2xl p-5">
+                <span class="inline-block px-3 py-1 rounded-lg bg-blue-800 text-white text-xs font-extrabold uppercase mb-2">Bunyi Hukum Newton 1</span>
+                <p class="text-base sm:text-lg font-bold text-slate-800 leading-relaxed">
+                  "Benda akan tetap diam atau bergerak lurus beraturan jika resultan gaya yang bekerja padanya sama dengan nol."
+                </p>
+              </div>
+
+              <div class="bg-white border-2 border-blue-300 rounded-2xl p-5 text-center shadow-sm">
+                <span class="inline-block px-3 py-1 rounded-lg bg-blue-700 text-white text-xs font-extrabold uppercase mb-2">Rumus</span>
+                <div class="text-3xl sm:text-4xl font-black text-blue-900 my-1">ΣF = 0</div>
+                <p class="text-xs font-semibold text-slate-500">ΣF = Resultan gaya (Newton)</p>
+              </div>
+
+              <!-- Contoh Dalam Kehidupan -->
+              <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+                <h4 class="text-sm font-black uppercase text-blue-900">Contoh Dalam Kehidupan:</h4>
+                <div class="p-3 bg-white rounded-xl border border-slate-200 flex items-start gap-3">
+                  <span class="text-2xl">🚗</span>
+                  <p class="text-xs sm:text-sm font-bold text-slate-700">Penumpang terdorong ke depan saat mobil direm mendadak.</p>
+                </div>
+                <div class="p-3 bg-white rounded-xl border border-slate-200 flex items-start gap-3">
+                  <span class="text-2xl">📘</span>
+                  <p class="text-xs sm:text-sm font-bold text-slate-700">Buku di atas meja akan tetap diam sampai ada gaya yang menggesernya.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Kanan: Simulasi Interaktif Hukum Newton 1 -->
+            <div class="lg:col-span-8 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="text-lg font-black text-slate-900">🔬 Simulasi Interaktif Kelembaman (Inersia)</h4>
+                <div class="flex gap-2">
+                  <button onclick="setNewton1Mode('diam')" id="n1-btn-diam" class="btn-pid px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-blue-700 text-white">
+                    1A. Kotak Diam (F = 0 N)
+                  </button>
+                  <button onclick="setNewton1Mode('mobil')" id="n1-btn-mobil" class="btn-pid px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-200 text-slate-800">
+                    1B. Mobil GLB &amp; Rem Mendadak
+                  </button>
+                </div>
+              </div>
+
+              <div class="relative w-full h-72 sm:h-80 rounded-3xl bg-slate-900 border-4 border-blue-200 overflow-hidden shadow-inner">
+                <canvas id="canvas-newton1" class="w-full h-full block"></canvas>
+              </div>
+
+              <!-- Tombol Aksi Simulasi Hukum 1 -->
+              <div id="n1-controls-diam" class="bg-blue-50 p-4 rounded-2xl border border-blue-200 flex flex-wrap items-center justify-between gap-3">
+                <p class="text-xs sm:text-sm font-bold text-blue-950">
+                  <strong>Benda diam cenderung tetap diam:</strong> Gaya dorong kiri (<span class="text-blue-700 font-black">F = 0 N</span>) dan kanan (<span class="text-blue-700 font-black">F = 0 N</span>) seimbang sehingga <span class="bg-amber-300 px-2 py-0.5 rounded font-black">ΣF = 0</span>.
+                </p>
+                <button onclick="triggerBoxNudge()" class="btn-pid px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs sm:text-sm shadow">
+                  👉 Beri Gaya Geser Sesaat
+                </button>
+              </div>
+
+              <div id="n1-controls-mobil" class="hidden bg-blue-50 p-4 rounded-2xl border border-blue-200 flex flex-wrap items-center justify-between gap-3">
+                <p class="text-xs sm:text-sm font-bold text-blue-950">
+                  <strong>Benda bergerak lurus beraturan cenderung tetap bergerak (v konstan):</strong> Tekan tombol rem mendadak untuk melihat efek inersia pada penumpang!
+                </p>
+                <div class="flex gap-2">
+                  <button onclick="triggerCarBrake()" class="btn-pid px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs sm:text-sm shadow">
+                    🛑 REM MENDADAK!
+                  </button>
+                  <button onclick="resetCarMotion()" class="btn-pid px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-black text-xs sm:text-sm shadow">
+                    ▶️ Jalan Konstan (v tetap)
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 2: HUKUM NEWTON 2 — HUKUM DINAMIKA / PERCEPATAN [TEMA HIJAU]      -->
+      <!-- ===================================================================== -->
+      <div id="mat-tab-2" class="mat-tab-content hidden space-y-6">
+        <div class="bg-white rounded-3xl border-2 border-emerald-200 shadow-md overflow-hidden">
+          <!-- Banner Judul Hukum 2 -->
+          <div class="bg-emerald-700 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-full bg-white text-emerald-800 font-black text-xl flex items-center justify-center shadow">2</span>
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-200">HUKUM NEWTON 2</span>
+                <h3 class="text-xl sm:text-2xl font-black">HUKUM DINAMIKA (PERCEPATAN)</h3>
+              </div>
+            </div>
+            <div class="bg-emerald-950/80 border border-emerald-400 px-5 py-2 rounded-2xl font-black text-xl sm:text-2xl text-amber-300">
+              ΣF = m · a
+            </div>
+          </div>
+
+          <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Kiri: Penjelasan, Rumus & 3 Prinsip -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-5">
+                <span class="inline-block px-3 py-1 rounded-lg bg-emerald-700 text-white text-xs font-extrabold uppercase mb-2">Bunyi Hukum Newton 2</span>
+                <p class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed">
+                  "Percepatan suatu benda sebanding dengan resultan gaya yang bekerja padanya dan berbanding terbalik dengan massanya."
+                </p>
+              </div>
+
+              <div class="bg-white border-2 border-emerald-300 rounded-2xl p-4 shadow-sm">
+                <div class="text-center mb-2">
+                  <span class="inline-block px-3 py-0.5 rounded-lg bg-emerald-700 text-white text-xs font-extrabold uppercase">Rumus</span>
+                  <div class="text-3xl font-black text-emerald-800 mt-1">ΣF = m · a</div>
+                </div>
+                <div class="text-xs sm:text-sm font-bold text-slate-700 space-y-1 bg-emerald-50/70 p-3 rounded-xl">
+                  <p><strong>ΣF</strong> = Resultan gaya (N)</p>
+                  <p><strong>m</strong> = Massa (kg)</p>
+                  <p><strong>a</strong> = Percepatan (m/s²)</p>
+                </div>
+              </div>
+
+              <!-- 3 Kotak Prinsip dari Infografis -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs font-extrabold">
+                <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900">
+                  Jika <strong>gaya diperbesar</strong> → percepatan bertambah
+                </div>
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+                  Jika <strong>massa diperbesar</strong> → percepatan berkurang
+                </div>
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+                  <strong>Arah percepatan</strong> sama dengan arah gaya
+                </div>
+              </div>
+            </div>
+
+            <!-- Kanan: Simulasi Laboratorium Gaya & Massa -->
+            <div class="lg:col-span-7 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="text-lg font-black text-slate-900">🧪 Simulasi Mendorong Peti (F = m · a)</h4>
+                <span id="n2-accel-badge" class="px-4 py-1.5 rounded-full bg-emerald-700 text-white text-xs sm:text-sm font-black">
+                  Percepatan (a) = 2.00 m/s²
+                </span>
+              </div>
+
+              <div class="relative w-full h-64 sm:h-72 rounded-3xl bg-slate-900 border-4 border-emerald-200 overflow-hidden shadow-inner">
+                <canvas id="canvas-newton2" class="w-full h-full block"></canvas>
+              </div>
+
+              <!-- Kontrol Slider Gaya (F) dan Massa (m) -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-emerald-50 p-4 rounded-2xl border border-emerald-200">
+                <div>
+                  <div class="flex justify-between text-xs sm:text-sm font-black text-rose-700 mb-1">
+                    <span>🔴 Gaya Dorong (F)</span>
+                    <span id="n2-force-val">40 N</span>
+                  </div>
+                  <input type="range" id="n2-force-slider" min="10" max="100" step="5" value="40" oninput="updateNewton2Params()"
+                    class="w-full h-3 bg-rose-200 rounded-lg appearance-none cursor-pointer" />
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs sm:text-sm font-black text-slate-800 mb-1">
+                    <span>📦 Massa Peti (m)</span>
+                    <span id="n2-mass-val">20 kg</span>
+                  </div>
+                  <input type="range" id="n2-mass-slider" min="5" max="50" step="5" value="20" oninput="updateNewton2Params()"
+                    class="w-full h-3 bg-slate-300 rounded-lg appearance-none cursor-pointer" />
+                </div>
+              </div>
+
+              <!-- Contoh Kehidupan Sehari-hari Hukum 2 -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+                  <span class="text-2xl">🛒</span>
+                  <p class="font-bold text-slate-700">Semakin besar gaya dorong, semakin cepat kereta belanja bergerak (<em>a kecil</em> vs <em>a besar</em>).</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+                  <span class="text-2xl">🚀</span>
+                  <p class="font-bold text-slate-700">Roket dapat meluncur karena gaya dorong mesin yang besar menghasilkan percepatan sangat besar.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 3: HUKUM NEWTON 3 — HUKUM AKSI - REAKSI [TEMA MERAH]              -->
+      <!-- ===================================================================== -->
+      <div id="mat-tab-3" class="mat-tab-content hidden space-y-6">
+        <div class="bg-white rounded-3xl border-2 border-rose-200 shadow-md overflow-hidden">
+          <!-- Banner Judul Hukum 3 -->
+          <div class="bg-rose-700 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-full bg-white text-rose-700 font-black text-xl flex items-center justify-center shadow">3</span>
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-rose-200">HUKUM NEWTON 3</span>
+                <h3 class="text-xl sm:text-2xl font-black">HUKUM AKSI – REAKSI</h3>
+              </div>
+            </div>
+            <div class="bg-rose-950/80 border border-rose-400 px-5 py-2 rounded-2xl font-black text-xl sm:text-2xl text-amber-300">
+              F_aksi = -F_reaksi
+            </div>
+          </div>
+
+          <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Kiri: Penjelasan & Rumus -->
+            <div class="lg:col-span-4 space-y-4">
+              <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-5">
+                <span class="inline-block px-3 py-1 rounded-lg bg-rose-700 text-white text-xs font-extrabold uppercase mb-2">Bunyi Hukum Newton 3</span>
+                <p class="text-base sm:text-lg font-bold text-slate-800 leading-relaxed">
+                  "Setiap aksi akan menimbulkan reaksi yang sama besar tetapi berlawanan arah."
+                </p>
+              </div>
+
+              <div class="bg-white border-2 border-rose-300 rounded-2xl p-5 text-center shadow-sm">
+                <span class="inline-block px-3 py-1 rounded-lg bg-rose-700 text-white text-xs font-extrabold uppercase mb-2">Rumus</span>
+                <div class="text-2xl sm:text-3xl font-black text-rose-700 my-1">F<sub>aksi</sub> = &minus;F<sub>reaksi</sub></div>
+                <p class="text-xs font-extrabold text-slate-600 mt-2">
+                  Gaya bekerja pada dua benda yang berbeda.
+                </p>
+              </div>
+
+              <div class="bg-amber-100 border border-amber-300 rounded-2xl p-4 text-center">
+                <p class="text-xs sm:text-sm font-black text-amber-950">
+                  "Besarnya sama, arahnya berlawanan, bekerja pada benda yang berbeda."
+                </p>
+              </div>
+            </div>
+
+            <!-- Kanan: Simulasi Interaktif 3 Fenomena Aksi-Reaksi -->
+            <div class="lg:col-span-8 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="text-lg font-black text-slate-900">⚡ Simulasi Gaya Aksi – Reaksi</h4>
+                <div class="flex flex-wrap gap-1.5">
+                  <button onclick="setNewton3Scene('bola')" id="n3-btn-bola" class="btn-pid px-3 py-2 rounded-xl text-xs font-extrabold bg-rose-700 text-white">
+                    ⚽ Menendang Bola
+                  </button>
+                  <button onclick="setNewton3Scene('perahu')" id="n3-btn-perahu" class="btn-pid px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-200 text-slate-800">
+                    🚣 Mendayung Perahu
+                  </button>
+                  <button onclick="setNewton3Scene('balon')" id="n3-btn-balon" class="btn-pid px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-200 text-slate-800">
+                    🎈 Balon Dilepas
+                  </button>
+                </div>
+              </div>
+
+              <div class="relative w-full h-64 sm:h-72 rounded-3xl bg-slate-900 border-4 border-rose-200 overflow-hidden shadow-inner">
+                <canvas id="canvas-newton3" class="w-full h-full block"></canvas>
+              </div>
+
+              <div class="bg-rose-50 p-4 rounded-2xl border border-rose-200 flex flex-wrap items-center justify-between gap-3">
+                <div id="n3-scene-desc" class="text-xs sm:text-sm font-bold text-slate-800 max-w-xl">
+                  <strong>Menendang Bola:</strong> Aksi (kaki menendang bola ke kanan, <span class="text-rose-700 font-black">F_A →</span>) dan Reaksi (bola menendang kaki ke kiri, <span class="text-blue-700 font-black">← F_R</span>).
+                </div>
+                <button onclick="triggerNewton3Action()" class="btn-pid px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs sm:text-sm shadow">
+                  ▶️ Jalankan Aksi – Reaksi
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 4: RINGKASAN CEPAT, SATUAN SI, TIPS INGAT & KALKULATOR MINI       -->
+      <!-- ===================================================================== -->
+      <div id="mat-tab-4" class="mat-tab-content hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Ringkasan Cepat -->
+          <div class="bg-white rounded-3xl p-6 border-2 border-slate-200 shadow-sm space-y-3">
+            <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
+              <span>📋</span><span>RINGKASAN CEPAT</span>
+            </h3>
+            <div class="space-y-2.5 text-xs sm:text-sm font-bold">
+              <div class="p-3 rounded-2xl bg-blue-50 border border-blue-200 flex items-start gap-2.5">
+                <span class="w-6 h-6 rounded-lg bg-blue-700 text-white font-black flex items-center justify-center shrink-0">1</span>
+                <span><strong>ΣF = 0</strong> → benda tetap diam atau GLB (gerak lurus beraturan).</span>
+              </div>
+              <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start gap-2.5">
+                <span class="w-6 h-6 rounded-lg bg-emerald-700 text-white font-black flex items-center justify-center shrink-0">2</span>
+                <span><strong>ΣF = m · a</strong> → percepatan bergantung pada gaya &amp; massa.</span>
+              </div>
+              <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200 flex items-start gap-2.5">
+                <span class="w-6 h-6 rounded-lg bg-rose-700 text-white font-black flex items-center justify-center shrink-0">3</span>
+                <span><strong>Aksi = −Reaksi</strong> → gaya selalu berpasangan.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Satuan SI -->
+          <div class="bg-white rounded-3xl p-6 border-2 border-slate-200 shadow-sm space-y-3">
+            <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
+              <span>📏</span><span>SATUAN SI</span>
+            </h3>
+            <table class="w-full text-xs sm:text-sm text-left border-collapse">
+              <tbody class="divide-y divide-slate-200 font-bold">
+                <tr>
+                  <td class="py-3 text-slate-600">Gaya (F)</td>
+                  <td class="py-3 font-black text-blue-800">: Newton (N)</td>
+                </tr>
+                <tr>
+                  <td class="py-3 text-slate-600">Massa (m)</td>
+                  <td class="py-3 font-black text-emerald-800">: kilogram (kg)</td>
+                </tr>
+                <tr>
+                  <td class="py-3 text-slate-600">Percepatan (a)</td>
+                  <td class="py-3 font-black text-rose-800">: meter per sekon kuadrat (m/s²)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Tips Ingat! -->
+          <div class="bg-amber-50 rounded-3xl p-6 border-2 border-amber-300 shadow-sm flex flex-col justify-between">
+            <div>
+              <h3 class="text-lg font-black text-amber-950 flex items-center gap-2 mb-2">
+                <span>💡</span><span>TIPS INGAT!</span>
+              </h3>
+              <p class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed">
+                Hukum Newton menjelaskan mengapa benda dapat <strong>bergerak</strong>, <strong>berubah gerak</strong>, atau <strong>saling berinteraksi</strong> setiap hari.
+              </p>
+            </div>
+            <div class="mt-4 p-3 rounded-2xl bg-white/80 text-xs font-extrabold text-amber-900">
+              1 Newton (N) = 1 kg · m/s²
+            </div>
+          </div>
+        </div>
+
+        <!-- Kalkulator Mini Hukum Newton 2 -->
+        <div class="bg-white rounded-3xl p-6 border-2 border-emerald-200 shadow-md">
+          <h3 class="text-lg sm:text-xl font-black text-slate-900 mb-1">🧮 Kalkulator Interaktif Hukum Newton 2 (ΣF = m · a)</h3>
+          <p class="text-xs sm:text-sm text-slate-500 mb-4">Masukkan nilai Massa (m) dan Percepatan (a) untuk menghitung Resultan Gaya (ΣF).</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">Massa Benda, m (kg)</label>
+              <input type="number" id="calc-m" value="15" oninput="calculateNewton2Mini()"
+                class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 font-black text-lg text-slate-900" />
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">Percepatan, a (m/s²)</label>
+              <input type="number" id="calc-a" value="4" oninput="calculateNewton2Mini()"
+                class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 font-black text-lg text-slate-900" />
+            </div>
+            <div class="bg-emerald-700 text-white p-3.5 rounded-2xl text-center">
+              <span class="text-xs font-extrabold uppercase block text-emerald-200">Hasil Resultan Gaya (ΣF)</span>
+              <span id="calc-f-result" class="text-2xl sm:text-3xl font-black">60 Newton (N)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- HALAMAN 4: GAME EDUKASI PID (MODE 1 LAYAR & 2 LAYAR SPLIT-SCREEN)        -->
+    <!-- ======================================================================= -->
+    <section id="page-game" class="page-section hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 shadow-md border border-slate-200">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-purple-100 text-purple-800">Arena Game Interaktif PID</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">Game Edukasi Hukum Newton</h2>
+          </div>
+
+          <!-- Toggle Mode 1 Layar Solo vs 2 Layar Split-Screen Duel PID -->
+          <div class="flex items-center bg-slate-100 p-1.5 rounded-2xl border border-slate-200 self-start lg:self-auto">
+            <button onclick="setGameScreenMode(1)" id="screen-mode-1" class="btn-pid px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black flex items-center gap-2 bg-blue-700 text-white shadow">
+              <span>🖥️</span>
+              <span>1 Layar (Solo / Klasikal)</span>
+            </button>
+            <button onclick="setGameScreenMode(2)" id="screen-mode-2" class="btn-pid px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black flex items-center gap-2 text-slate-700">
+              <span>⚔️</span>
+              <span>2 Layar PID (Duel Kiri vs Kanan)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Pilihan Mini-Game -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 pt-4">
+          <button onclick="selectMiniGame('adu_cepat')" id="mg-btn-adu_cepat" class="mg-btn btn-pid p-3.5 rounded-2xl border-2 text-left flex items-center gap-3">
+            <span class="text-2xl sm:text-3xl">⚡</span>
+            <div>
+              <div class="text-xs sm:text-sm font-black">1. Adu Cepat</div>
+              <div class="text-[11px] font-semibold opacity-80">Tarik Tambang Gaya</div>
+            </div>
+          </button>
+
+          <button onclick="selectMiniGame('pilihan_gambar')" id="mg-btn-pilihan_gambar" class="mg-btn btn-pid p-3.5 rounded-2xl border-2 text-left flex items-center gap-3">
+            <span class="text-2xl sm:text-3xl">🖼️</span>
+            <div>
+              <div class="text-xs sm:text-sm font-black">2. Pilihan Gambar</div>
+              <div class="text-[11px] font-semibold opacity-80">Tebak Fenomena Newton</div>
+            </div>
+          </button>
+
+          <button onclick="selectMiniGame('puzzle')" id="mg-btn-puzzle" class="mg-btn btn-pid p-3.5 rounded-2xl border-2 text-left flex items-center gap-3">
+            <span class="text-2xl sm:text-3xl">🧩</span>
+            <div>
+              <div class="text-xs sm:text-sm font-black">3. Susun Puzzle</div>
+              <div class="text-[11px] font-semibold opacity-80">Rumus &amp; Aksi-Reaksi</div>
+            </div>
+          </button>
+
+          <button onclick="selectMiniGame('klasifikasi')" id="mg-btn-klasifikasi" class="mg-btn btn-pid p-3.5 rounded-2xl border-2 text-left flex items-center gap-3">
+            <span class="text-2xl sm:text-3xl">🗂️</span>
+            <div>
+              <div class="text-xs sm:text-sm font-black">4. Klasifikasi Kilat</div>
+              <div class="text-[11px] font-semibold opacity-80">Hukum 1, 2, atau 3</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Arena Game Dinamis -->
+      <div id="game-arena-wrapper" class="bg-white rounded-3xl p-4 sm:p-6 shadow-lg border border-slate-200 min-h-[450px]"></div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- HALAMAN 5: SOAL LATIHAN & EVALUASI (10 PG + 5 ISIAN SINGKAT)            -->
+    <!-- ======================================================================= -->
+    <section id="page-latihan" class="page-section hidden space-y-6">
+      <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">Evaluasi Mandiri</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">Soal Latihan Hukum Newton 1, 2 &amp; 3</h2>
+          <p class="text-sm text-slate-600">Kerjakan <strong>10 Soal Pilihan Ganda</strong> dan <strong>5 Soal Isian Singkat</strong> di bawah ini.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="bg-blue-50 border border-blue-200 px-4 py-2.5 rounded-2xl text-center">
+            <span class="text-[11px] font-extrabold text-blue-700 block uppercase">Terjawab</span>
+            <span id="quiz-progress-text" class="text-lg font-black text-slate-900">0 / 15</span>
+          </div>
+          <button onclick="resetQuiz()" class="btn-pid px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xs sm:text-sm">
+            🔄 Ulangi Latihan
+          </button>
+        </div>
+      </div>
+
+      <!-- Banner Hasil Nilai -->
+      <div id="quiz-result-banner" class="hidden bg-gradient-to-r from-slate-900 via-blue-900 to-emerald-800 text-white rounded-3xl p-6 sm:p-8 shadow-xl">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-1.5">
+            <span class="inline-block px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black uppercase">Hasil Evaluasi</span>
+            <h3 class="text-2xl sm:text-3xl font-black" id="result-predicate">Sangat Baik!</h3>
+            <p class="text-slate-200 text-sm sm:text-base font-bold" id="result-student-info">Siswa: - | Kelas: - | Absen: -</p>
+            <p class="text-xs text-slate-300">Guru Mata Pelajaran: Erwin Ariyanto, S.Pd (SMPN 1 Kelumpang Barat)</p>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <div class="bg-white text-slate-900 rounded-3xl px-7 py-4 text-center shadow-lg">
+              <span class="text-xs font-extrabold uppercase text-slate-500 block">Nilai Akhir</span>
+              <span id="result-score-val" class="text-4xl sm:text-5xl font-black text-blue-800">0</span>
+              <span class="text-xs font-bold text-slate-500 block mt-0.5" id="result-detail-count">Benar: 0/15</span>
+            </div>
+
+            <button onclick="navigateTo('refleksi')" class="btn-pid px-5 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow-lg">
+              Lanjut Refleksi →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bagian A: 10 Soal Pilihan Ganda -->
+      <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200 space-y-6">
+        <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+          <h3 class="text-xl font-black text-blue-800">Bagian A: Soal Pilihan Ganda (Nomor 1 – 10)</h3>
+          <span class="text-xs font-bold text-slate-500">Pilih satu jawaban yang paling benar</span>
+        </div>
+        <div id="mcq-container" class="space-y-6"></div>
+      </div>
+
+      <!-- Bagian B: 5 Soal Isian Singkat -->
+      <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200 space-y-6">
+        <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+          <h3 class="text-xl font-black text-emerald-800">Bagian B: Soal Isian Singkat (Nomor 11 – 15)</h3>
+          <span class="text-xs font-bold text-slate-500">Ketik jawaban singkat (angka atau istilah IPA)</span>
+        </div>
+        <div id="essay-container" class="space-y-5"></div>
+      </div>
+
+      <div class="flex justify-center pt-2 pb-6">
+        <button onclick="submitQuiz()" class="btn-pid px-8 py-4 rounded-2xl bg-gradient-to-r from-blue-700 to-emerald-600 hover:from-blue-800 hover:to-emerald-700 text-white font-black text-lg shadow-xl flex items-center gap-3">
+          <span>✅</span>
+          <span>Kumpulkan &amp; Koreksi Jawaban</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- HALAMAN 6: REFLEKSI PEMBELAJARAN & KARTU LAPORAN                        -->
+    <!-- ======================================================================= -->
+    <section id="page-refleksi" class="page-section hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Form Refleksi -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200 space-y-6">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-100 text-amber-800">Refleksi Diri</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">Refleksi Pembelajaran Hukum Newton</h2>
+            <p class="text-sm text-slate-600">Lengkapi refleksi belajar berikut untuk mencetak Kartu Laporan Hasil Belajar.</p>
+          </div>
+
+          <!-- 1. Penilaian Pemahaman per Sub-materi -->
+          <div class="space-y-3">
+            <h3 class="text-base font-black text-slate-800">1. Tingkat Pemahaman Materi:</h3>
+            <div id="reflection-checklist" class="space-y-2.5"></div>
+          </div>
+
+          <!-- 2. Pertanyaan Refleksi Terbuka -->
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm font-extrabold text-slate-800 mb-1.5">
+                2. Sebutkan satu peristiwa Hukum Newton 1, 2, atau 3 yang pernah kamu alami sendiri saat berangkat ke sekolah atau berolahraga!
+              </label>
+              <textarea id="ref-q1" rows="3" placeholder="Contoh: Saat naik motor lalu direm mendadak, tubuhku terdorong ke depan (Hukum Newton 1 / Kelembaman)..."
+                class="w-full p-3.5 rounded-2xl border-2 border-slate-200 focus:border-blue-600 focus:outline-none text-sm font-semibold text-slate-800"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-sm font-extrabold text-slate-800 mb-1.5">
+                3. Simulasi atau permainan mana yang paling membantu kamu memahami rumus ΣF = 0, ΣF = m·a, dan F_aksi = −F_reaksi?
+              </label>
+              <textarea id="ref-q2" rows="2" placeholder="Tuliskan pendapat atau bagian yang masih perlu dipelajari lagi..."
+                class="w-full p-3.5 rounded-2xl border-2 border-slate-200 focus:border-blue-600 focus:outline-none text-sm font-semibold text-slate-800"></textarea>
+            </div>
+          </div>
+
+          <!-- 3. Ekspresi Perasaan -->
+          <div>
+            <label class="block text-sm font-extrabold text-slate-800 mb-2">4. Bagaimana perasaanmu mengikuti pembelajaran hari ini?</label>
+            <div class="grid grid-cols-4 gap-2.5">
+              <button type="button" onclick="selectMood('Sangat Paham & Senang 🤩', this)" class="mood-btn btn-pid p-3 rounded-2xl border-2 border-slate-200 text-center hover:bg-amber-50">
+                <div class="text-3xl mb-1">🤩</div>
+                <div class="text-xs font-extrabold text-slate-700">Sangat Senang</div>
+              </button>
+              <button type="button" onclick="selectMood('Senang Belajar 😊', this)" class="mood-btn btn-pid p-3 rounded-2xl border-2 border-slate-200 text-center hover:bg-blue-50">
+                <div class="text-3xl mb-1">😊</div>
+                <div class="text-xs font-extrabold text-slate-700">Senang</div>
+              </button>
+              <button type="button" onclick="selectMood('Cukup Paham 🙂', this)" class="mood-btn btn-pid p-3 rounded-2xl border-2 border-slate-200 text-center hover:bg-emerald-50">
+                <div class="text-3xl mb-1">🙂</div>
+                <div class="text-xs font-extrabold text-slate-700">Cukup Paham</div>
+              </button>
+              <button type="button" onclick="selectMood('Ingin Berlatih Lagi 🤔', this)" class="mood-btn btn-pid p-3 rounded-2xl border-2 border-slate-200 text-center hover:bg-rose-50">
+                <div class="text-3xl mb-1">🤔</div>
+                <div class="text-xs font-extrabold text-slate-700">Berlatih Lagi</div>
+              </button>
+            </div>
+          </div>
+
+          <button onclick="generateReflectionCard()" class="btn-pid w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-blue-700 to-emerald-600 hover:from-blue-800 hover:to-emerald-700 text-white font-black text-base shadow-lg flex items-center justify-center gap-2">
+            <span>📜</span>
+            <span>Simpan &amp; Tampilkan Kartu Laporan</span>
+          </button>
+        </div>
+
+        <!-- Kartu Laporan Hasil Belajar & Refleksi -->
+        <div class="lg:col-span-5">
+          <div id="printable-area" class="bg-white rounded-3xl p-6 sm:p-7 shadow-xl border-2 border-blue-200 space-y-5">
+            <div class="flex items-center justify-between border-b-2 border-dashed border-slate-200 pb-4">
+              <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700">Kartu Hasil Belajar &amp; Refleksi</span>
+                <h3 class="text-xl font-black text-slate-900">IPA SMP — Hukum Newton 1, 2 &amp; 3</h3>
+              </div>
+              <div class="text-3xl">🏅</div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1.5 text-sm">
+              <div class="flex justify-between">
+                <span class="text-slate-500 font-semibold">Nama Siswa:</span>
+                <span id="card-ref-name" class="font-black text-slate-900">-</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500 font-semibold">Kelas / No. Absen:</span>
+                <span id="card-ref-class" class="font-extrabold text-slate-800">-</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500 font-semibold">Skor Game PID:</span>
+                <span id="card-ref-game" class="font-extrabold text-purple-700">0 Poin</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500 font-semibold">Nilai Soal Latihan:</span>
+                <span id="card-ref-score" class="font-black text-emerald-700">Belum dikerjakan</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500 font-semibold">Perasaan Belajar:</span>
+                <span id="card-ref-mood" class="font-extrabold text-amber-700">-</span>
+              </div>
+            </div>
+
+            <div>
+              <h4 class="text-xs font-extrabold uppercase text-slate-500 mb-2">Pemahaman Sub-Materi:</h4>
+              <div id="card-ref-topics" class="space-y-1.5 text-xs font-bold text-slate-700">
+                <p class="italic text-slate-400">Isi refleksi di samping lalu klik tombol Simpan.</p>
+              </div>
+            </div>
+
+            <div class="space-y-2 text-xs sm:text-sm">
+              <div class="bg-blue-50/70 p-3 rounded-xl border border-blue-100">
+                <span class="font-extrabold text-blue-900 block mb-0.5">Pengalaman Hukum Newton di Sekitar:</span>
+                <p id="card-ref-ans1" class="text-slate-700 italic">-</p>
+              </div>
+              <div class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-100">
+                <span class="font-extrabold text-emerald-900 block mb-0.5">Catatan Belajar:</span>
+                <p id="card-ref-ans2" class="text-slate-700 italic">-</p>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-200 flex items-center justify-between text-xs">
+              <div>
+                <p class="text-slate-500">Guru Mata Pelajaran IPA:</p>
+                <p class="font-black text-slate-900">Erwin Ariyanto, S.Pd</p>
+                <p class="text-slate-500">SMPN 1 Kelumpang Barat</p>
+              </div>
+              <button onclick="window.print()" class="no-print btn-pid px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold flex items-center gap-1.5">
+                <span>🖨️</span>
+                <span>Cetak / PDF</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs sm:text-sm text-slate-600 no-print">
+    <p class="font-bold text-slate-800">Media Pembelajaran Interaktif (MPI) IPA SMP — Hukum Newton 1, 2 &amp; 3</p>
+    <p class="text-xs text-slate-500 mt-0.5">Karya <strong>Erwin Ariyanto, S.Pd</strong> • SMPN 1 Kelumpang Barat</p>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT LOGIC: AUDIO, NAVIGASI, SIMULASI FISIKA, GAME PID & KUIS     -->
+  <!-- ======================================================================= -->
+  <script>
+    /* =========================================================================
+       1. WEB AUDIO API SOUND ENGINE
+       ========================================================================= */
+    let audioEnabled = true;
+    let audioCtx = null;
+
+    function initAudioContext() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      const icon = document.getElementById('audio-icon');
+      const btn = document.getElementById('audio-toggle-btn');
+      if (audioEnabled) {
+        icon.textContent = '🔊';
+        btn.className = 'btn-pid w-10 h-10 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 flex items-center justify-center font-bold shadow-sm';
+        playSound('click');
+        showToast('Suara efek aktif', 'info');
+      } else {
+        icon.textContent = '🔇';
+        btn.className = 'btn-pid w-10 h-10 rounded-xl bg-slate-200 text-slate-500 flex items-center justify-center font-bold shadow-sm';
+        showToast('Suara efek dimatikan', 'info');
+      }
+    }
+
+    function playSound(type) {
+      if (!audioEnabled) return;
+      try {
+        initAudioContext();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(540, now);
+          osc.frequency.exponentialRampToValueAtTime(800, now + 0.06);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        } else if (type === 'correct') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          osc.frequency.setValueAtTime(783.99, now + 0.16);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.linearRampToValueAtTime(135, now + 0.24);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } else if (type === 'win') {
+          const notes = [523.25, 659.25, 783.99, 1046.50];
+          notes.forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(freq, now + idx * 0.1);
+            g.gain.setValueAtTime(0.18, now + idx * 0.1);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.28);
+            o.start(now + idx * 0.1);
+            o.stop(now + idx * 0.1 + 0.28);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function showToast(message, variant = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-blue-800 text-white',
+        warning: 'bg-amber-400 text-slate-950'
+      };
+      toast.className = `${colors[variant] || colors.info} px-4 py-3 rounded-2xl shadow-xl font-extrabold text-sm flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0`;
+      toast.innerHTML = `<span>${variant === 'success' ? '✅' : variant === 'error' ? '⚠️' : '💡'}</span><span>${message}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2700);
+    }
+
+    /* =========================================================================
+       2. STATE APLIKASI & NAVIGASI HALAMAN
+       ========================================================================= */
+    const appState = {
+      currentPage: 'login',
+      student: {
+        loggedIn: false,
+        name: 'Mode Demo PID',
+        kelas: '8A',
+        absen: '-'
+      },
+      quizScore: null,
+      quizCorrectCount: 0,
+      reflection: {
+        topics: {},
+        mood: 'Sangat Paham & Senang 🤩',
+        ans1: '',
+        ans2: ''
+      }
+    };
+
+    function navigateTo(pageId) {
+      playSound('click');
+      appState.currentPage = pageId;
+
+      document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`page-${pageId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.nav === pageId) {
+          btn.classList.add('bg-blue-700', 'text-white', 'shadow');
+          btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+        } else {
+          btn.classList.remove('bg-blue-700', 'text-white', 'shadow');
+          btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+        }
+      });
+
+      if (pageId === 'materi') {
+        resizeAllSimCanvases();
+      }
+      if (pageId === 'game') {
+        renderGameArena();
+      }
+      if (pageId === 'refleksi') {
+        syncReflectionIdentity();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =========================================================================
+       3. LOGIN SISWA (KELAS 8A, 8B, 8C & ABSEN 1-27)
+       ========================================================================= */
+    function populateAbsenOptions() {
+      const select = document.getElementById('input-absen');
+      for (let i = 1; i <= 27; i++) {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = `Nomor Absen ${i}`;
+        select.appendChild(opt);
+      }
+    }
+
+    function selectClassOption(cls) {
+      playSound('click');
+      document.getElementById('input-kelas').value = cls;
+      ['8A', '8B', '8C'].forEach(c => {
+        const btn = document.getElementById(`cls-btn-${c}`);
+        if (c === cls) {
+          btn.classList.add('bg-blue-700', 'text-white', 'border-blue-700', 'shadow-md');
+          btn.classList.remove('bg-slate-50', 'text-slate-800', 'border-slate-200');
+        } else {
+          btn.classList.remove('bg-blue-700', 'text-white', 'border-blue-700', 'shadow-md');
+          btn.classList.add('bg-slate-50', 'text-slate-800', 'border-slate-200');
+        }
+      });
+    }
+
+    function handleStudentLogin(e) {
+      e.preventDefault();
+      const nama = document.getElementById('input-nama').value.trim();
+      const kelas = document.getElementById('input-kelas').value;
+      const absen = document.getElementById('input-absen').value;
+
+      if (!nama) {
+        showToast('Silakan ketik Nama Lengkap terlebih dahulu!', 'error');
+        return;
+      }
+      if (!kelas) {
+        showToast('Silakan pilih Kelas (8A, 8B, atau 8C)!', 'error');
+        return;
+      }
+      if (!absen) {
+        showToast('Silakan pilih Nomor Absen (1 – 27)!', 'error');
+        return;
+      }
+
+      appState.student = { loggedIn: true, name: nama, kelas, absen };
+      updateStudentUI();
+      playSound('correct');
+      showToast(`Selamat belajar, ${nama} (Kelas ${kelas} • Absen ${absen})!`, 'success');
+      navigateTo('identitas');
+    }
+
+    function loginAsDemo() {
+      appState.student = {
+        loggedIn: true,
+        name: 'Mode Demo / Guru PID',
+        kelas: '8A / 8B / 8C',
+        absen: '00'
+      };
+      updateStudentUI();
+      playSound('correct');
+      showToast('Masuk dalam Mode Demo / Presentasi PID!', 'info');
+      navigateTo('identitas');
+    }
+
+    function logoutStudent() {
+      playSound('click');
+      appState.student = { loggedIn: false, name: 'Belum Login', kelas: '-', absen: '-' };
+      document.getElementById('header-student-name').textContent = 'Belum Login';
+      document.getElementById('header-student-class').textContent = 'Pilih 8A–8C';
+      document.getElementById('header-avatar').textContent = '?';
+      document.getElementById('login-status-box').classList.add('hidden');
+      document.getElementById('login-status-box').classList.remove('flex');
+      showToast('Sesi siswa telah keluar', 'info');
+    }
+
+    function updateStudentUI() {
+      const { name, kelas, absen } = appState.student;
+      document.getElementById('header-student-name').textContent = name;
+      document.getElementById('header-student-class').textContent = `Kelas ${kelas} • Absen ${absen}`;
+      document.getElementById('header-avatar').textContent = name.charAt(0).toUpperCase();
+
+      const statusBox = document.getElementById('login-status-box');
+      statusBox.classList.remove('hidden');
+      statusBox.classList.add('flex');
+      document.getElementById('login-status-text').textContent = `${name} — Kelas ${kelas} (No. Absen ${absen})`;
+    }
+
+    /* =========================================================================
+       4. MATERI INTERAKTIF: TAB & SIMULASI FISIKA HTML5 CANVAS
+       ========================================================================= */
+    let activeMatTab = 1;
+
+    function switchMateriTab(tabNum) {
+      playSound('click');
+      activeMatTab = tabNum;
+      const tabColors = {
+        1: ['bg-blue-700', 'border-blue-700'],
+        2: ['bg-emerald-700', 'border-emerald-700'],
+        3: ['bg-rose-700', 'border-rose-700'],
+        4: ['bg-slate-900', 'border-slate-900']
+      };
+
+      for (let i = 1; i <= 4; i++) {
+        const content = document.getElementById(`mat-tab-${i}`);
+        const btn = document.getElementById(`mat-tab-btn-${i}`);
+        if (i === tabNum) {
+          content.classList.remove('hidden');
+          btn.className = `mat-tab-btn btn-pid py-3.5 px-4 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 border-2 text-white shadow-md ${tabColors[i][0]} ${tabColors[i][1]}`;
+        } else {
+          content.classList.add('hidden');
+          btn.className = 'mat-tab-btn btn-pid py-3.5 px-4 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 border-2 bg-white text-slate-800 border-slate-200';
+        }
+      }
+      setTimeout(resizeAllSimCanvases, 40);
+    }
+
+    function calculateNewton2Mini() {
+      const m = parseFloat(document.getElementById('calc-m').value) || 0;
+      const a = parseFloat(document.getElementById('calc-a').value) || 0;
+      const f = m * a;
+      document.getElementById('calc-f-result').textContent = `${Number.isInteger(f) ? f : f.toFixed(2)} Newton (N)`;
+    }
+
+    // --- SIMULASI 1: HUKUM NEWTON 1 (KOTAK DIAM & MOBIL REM MENDADAK) ---
+    const c1 = document.getElementById('canvas-newton1');
+    const ctx1 = c1.getContext('2d');
+    let n1Mode = 'diam'; // 'diam' | 'mobil'
+    let boxX = 0;
+    let boxVel = 0;
+    let carX = 80;
+    let carVel = 3.2;
+    let passengerTilt = 0; // derajat kemiringan penumpang saat direm
+
+    function setNewton1Mode(mode) {
+      playSound('click');
+      n1Mode = mode;
+      const bDiam = document.getElementById('n1-btn-diam');
+      const bMobil = document.getElementById('n1-btn-mobil');
+      const cDiam = document.getElementById('n1-controls-diam');
+      const cMobil = document.getElementById('n1-controls-mobil');
+
+      if (mode === 'diam') {
+        bDiam.className = 'btn-pid px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-blue-700 text-white';
+        bMobil.className = 'btn-pid px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-200 text-slate-800';
+        cDiam.classList.remove('hidden');
+        cMobil.classList.add('hidden');
+        boxX = 0;
+        boxVel = 0;
+      } else {
+        bMobil.className = 'btn-pid px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-blue-700 text-white';
+        bDiam.className = 'btn-pid px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-200 text-slate-800';
+        cMobil.classList.remove('hidden');
+        cDiam.classList.add('hidden');
+        resetCarMotion();
+      }
+    }
+
+    function triggerBoxNudge() {
+      playSound('click');
+      boxVel = 5;
+      showToast('Gaya luar diberikan → kotak berpindah!', 'info');
+    }
+
+    function triggerCarBrake() {
+      playSound('wrong');
+      carVel = 0;
+      passengerTilt = 0.55; // Penumpang terdorong ke depan (kanan)
+      showToast('Mobil direm mendadak! Penumpang terdorong ke depan (Inersia)!', 'warning');
+    }
+
+    function resetCarMotion() {
+      playSound('click');
+      carVel = 3.2;
+      passengerTilt = 0;
+    }
+
+    function drawNewton1() {
+      if (!c1 || !ctx1 || c1.width === 0) return;
+      const w = c1.width;
+      const h = c1.height;
+      ctx1.clearRect(0, 0, w, h);
+
+      if (n1Mode === 'diam') {
+        // Meja kayu
+        ctx1.fillStyle = '#78350f';
+        ctx1.fillRect(40, h - 55, w - 80, 22);
+        ctx1.fillStyle = '#451a03';
+        ctx1.fillRect(65, h - 33, 18, 33);
+        ctx1.fillRect(w - 83, h - 33, 18, 33);
+
+        // Update posisi kotak jika digeser sesaat
+        boxX += boxVel;
+        boxVel *= 0.9;
+        if (Math.abs(boxX) > w * 0.25) boxX = 0;
+
+        const cx = w / 2 + boxX;
+        const cy = h - 125;
+
+        // Kotak kardus
+        ctx1.fillStyle = '#d97706';
+        ctx1.strokeStyle = '#fef3c7';
+        ctx1.lineWidth = 3;
+        ctx1.fillRect(cx - 45, cy, 90, 70);
+        ctx1.strokeRect(cx - 45, cy, 90, 70);
+
+        ctx1.fillStyle = '#ffffff';
+        ctx1.font = 'bold 14px Nunito';
+        ctx1.textAlign = 'center';
+        ctx1.fillText('ΣF = 0', cx, cy + 40);
+
+        // Panah F = 0 N kiri dan kanan
+        ctx1.fillStyle = '#38bdf8';
+        ctx1.font = 'bold 13px Plus Jakarta Sans';
+        ctx1.fillText('← F = 0 N', cx - 95, cy + 38);
+        ctx1.fillText('F = 0 N →', cx + 95, cy + 38);
+
+        ctx1.fillStyle = '#e2e8f0';
+        ctx1.font = 'bold 15px Nunito';
+        ctx1.fillText('Benda diam cenderung tetap diam', w / 2, 34);
+      } else {
+        // Jalan raya
+        ctx1.fillStyle = '#334155';
+        ctx1.fillRect(0, h - 55, w, 55);
+        ctx1.strokeStyle = '#facc15';
+        ctx1.setLineDash([20, 15]);
+        ctx1.lineWidth = 4;
+        ctx1.beginPath();
+        ctx1.moveTo(0, h - 27);
+        ctx1.lineTo(w, h - 27);
+        ctx1.stroke();
+        ctx1.setLineDash([]);
+
+        carX += carVel;
+        if (carX > w + 90) carX = -90;
+        if (carVel > 0 && passengerTilt > 0) passengerTilt *= 0.9;
+
+        // Badan Mobil
+        const by = h - 115;
+        ctx1.fillStyle = '#0284c7';
+        ctx1.beginPath();
+        ctx1.roundRect(carX - 75, by + 20, 150, 38, 10);
+        ctx1.fill();
+
+        // Kabin kaca transparan untuk melihat penumpang
+        ctx1.fillStyle = 'rgba(224, 242, 254, 0.35)';
+        ctx1.strokeStyle = '#7dd3fc';
+        ctx1.lineWidth = 2.5;
+        ctx1.beginPath();
+        ctx1.roundRect(carX - 45, by - 14, 85, 36, 8);
+        ctx1.fill();
+        ctx1.stroke();
+
+        // Penumpang di dalam mobil (terdorong ke depan saat direm!)
+        ctx1.save();
+        ctx1.translate(carX - 5, by + 18);
+        ctx1.rotate(passengerTilt);
+        ctx1.fillStyle = '#fbbf24';
+        ctx1.beginPath();
+        ctx1.arc(0, -18, 9, 0, Math.PI * 2); // kepala
+        ctx1.fill();
+        ctx1.strokeStyle = '#f87171';
+        ctx1.lineWidth = 5;
+        ctx1.beginPath();
+        ctx1.moveTo(0, -9);
+        ctx1.lineTo(0, 2); // badan
+        ctx1.stroke();
+        ctx1.restore();
+
+        // Roda mobil
+        ctx1.fillStyle = '#0f172a';
+        ctx1.beginPath();
+        ctx1.arc(carX - 45, by + 58, 14, 0, Math.PI * 2);
+        ctx1.arc(carX + 45, by + 58, 14, 0, Math.PI * 2);
+        ctx1.fill();
+
+        // Label Status
+        ctx1.fillStyle = '#ffffff';
+        ctx1.font = 'bold 15px Nunito';
+        ctx1.textAlign = 'center';
+        if (carVel > 0) {
+          ctx1.fillText('v konstan (GLB) → ΣF = 0', w / 2, 32);
+        } else {
+          ctx1.fillStyle = '#fda4af';
+          ctx1.fillText('REM MENDADAK! Tubuh penumpang mempertahankan gerak ke depan (Inersia)', w / 2, 32);
+        }
+      }
+    }
+
+    // --- SIMULASI 2: HUKUM NEWTON 2 (MENDORONG PETI KAYU: F = m . a) ---
+    const c2 = document.getElementById('canvas-newton2');
+    const ctx2 = c2.getContext('2d');
+    let n2CrateX = 70;
+    let n2CrateVel = 0;
+
+    function updateNewton2Params() {
+      const F = Number(document.getElementById('n2-force-slider').value);
+      const m = Number(document.getElementById('n2-mass-slider').value);
+      const a = F / m;
+
+      document.getElementById('n2-force-val').textContent = `${F} N`;
+      document.getElementById('n2-mass-val').textContent = `${m} kg`;
+      document.getElementById('n2-accel-badge').textContent = `Percepatan (a) = ${a.toFixed(2)} m/s²`;
+    }
+
+    function drawNewton2() {
+      if (!c2 || !ctx2 || c2.width === 0) return;
+      const w = c2.width;
+      const h = c2.height;
+      ctx2.clearRect(0, 0, w, h);
+
+      const F = Number(document.getElementById('n2-force-slider')?.value || 40);
+      const m = Number(document.getElementById('n2-mass-slider')?.value || 20);
+      const a = F / m;
+
+      // Lantai
+      ctx2.fillStyle = '#1e293b';
+      ctx2.fillRect(0, h - 42, w, 42);
+      ctx2.strokeStyle = '#10b981';
+      ctx2.lineWidth = 3;
+      ctx2.beginPath();
+      ctx2.moveTo(0, h - 42);
+      ctx2.lineTo(w, h - 42);
+      ctx2.stroke();
+
+      // Gerak dipercepat (reset otomatis saat mencapai ujung kanan)
+      n2CrateVel += a * 0.04;
+      n2CrateX += n2CrateVel;
+      if (n2CrateX > w - 80) {
+        n2CrateX = 65;
+        n2CrateVel = 0;
+      }
+
+      // Ukuran peti menyesuaikan massa m
+      const boxSize = 46 + m * 0.85;
+      const boxY = h - 42 - boxSize;
+
+      // Gambar Figur Orang Mendorong di belakang peti
+      const personX = n2CrateX - 24;
+      ctx2.strokeStyle = '#38bdf8';
+      ctx2.lineWidth = 5;
+      ctx2.lineCap = 'round';
+      // Badan condong mendorong
+      ctx2.beginPath();
+      ctx2.moveTo(personX - 14, h - 42);
+      ctx2.lineTo(personX, h - 75);
+      ctx2.lineTo(n2CrateX, h - 75); // tangan mendorong peti
+      ctx2.stroke();
+      // Kepala
+      ctx2.fillStyle = '#fde047';
+      ctx2.beginPath();
+      ctx2.arc(personX + 2, h - 90, 10, 0, Math.PI * 2);
+      ctx2.fill();
+
+      // Gambar Peti Kayu
+      ctx2.fillStyle = '#b45309';
+      ctx2.strokeStyle = '#fde68a';
+      ctx2.lineWidth = 3;
+      ctx2.fillRect(n2CrateX, boxY, boxSize, boxSize);
+      ctx2.strokeRect(n2CrateX, boxY, boxSize, boxSize);
+
+      // Label Massa di Peti
+      ctx2.fillStyle = '#ffffff';
+      ctx2.font = 'bold 13px Nunito';
+      ctx2.textAlign = 'center';
+      ctx2.fillText(`${m} kg`, n2CrateX + boxSize / 2, boxY + boxSize / 2 + 5);
+
+      // Panah Vektor Gaya (F) Merah di atas peti
+      const arrowLen = 30 + F * 1.1;
+      const arrowY = boxY - 22;
+      ctx2.strokeStyle = '#f43f5e';
+      ctx2.fillStyle = '#f43f5e';
+      ctx2.lineWidth = 4;
+      ctx2.beginPath();
+      ctx2.moveTo(n2CrateX, arrowY);
+      ctx2.lineTo(n2CrateX + arrowLen, arrowY);
+      ctx2.stroke();
+      ctx2.beginPath();
+      ctx2.moveTo(n2CrateX + arrowLen + 8, arrowY);
+      ctx2.lineTo(n2CrateX + arrowLen - 4, arrowY - 6);
+      ctx2.lineTo(n2CrateX + arrowLen - 4, arrowY + 6);
+      ctx2.fill();
+
+      ctx2.font = 'bold 12px Plus Jakarta Sans';
+      ctx2.fillText(`F = ${F} N`, n2CrateX + arrowLen / 2, arrowY - 9);
+
+      // Info Percepatan di pojok kiri atas
+      ctx2.textAlign = 'left';
+      ctx2.fillStyle = '#6ee7b7';
+      ctx2.font = 'bold 14px Nunito';
+      ctx2.fillText(`a = ΣF / m = ${F} / ${m} = ${a.toFixed(2)} m/s²`, 20, 30);
+    }
+
+    // --- SIMULASI 3: HUKUM NEWTON 3 (AKSI - REAKSI) ---
+    const c3 = document.getElementById('canvas-newton3');
+    const ctx3 = c3.getContext('2d');
+    let n3Scene = 'bola'; // 'bola' | 'perahu' | 'balon'
+    let n3AnimProgress = 0;
+    let n3Running = false;
+
+    function setNewton3Scene(scene) {
+      playSound('click');
+      n3Scene = scene;
+      n3AnimProgress = 0;
+      n3Running = false;
+
+      ['bola', 'perahu', 'balon'].forEach(sc => {
+        const b = document.getElementById(`n3-btn-${sc}`);
+        if (sc === scene) {
+          b.className = 'btn-pid px-3 py-2 rounded-xl text-xs font-extrabold bg-rose-700 text-white';
+        } else {
+          b.className = 'btn-pid px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-200 text-slate-800';
+        }
+      });
+
+      const descEl = document.getElementById('n3-scene-desc');
+      if (scene === 'bola') {
+        descEl.innerHTML = '<strong>Menendang Bola:</strong> Aksi (kaki menendang bola ke kanan, <span class="text-rose-700 font-black">F_A →</span>) dan Reaksi (bola menendang kaki ke kiri, <span class="text-blue-700 font-black">← F_R</span>).';
+      } else if (scene === 'perahu') {
+        descEl.innerHTML = '<strong>Mendayung Perahu:</strong> Aksi (dayung mendorong air ke belakang/kiri) dan Reaksi (air mendorong perahu maju ke depan/kanan).';
+      } else {
+        descEl.innerHTML = '<strong>Balon Dilepas:</strong> Aksi (udara keluar dari mulut balon ke kiri) dan Reaksi (udara mendorong balon meluncur ke kanan).';
+      }
+    }
+
+    function triggerNewton3Action() {
+      playSound('correct');
+      n3AnimProgress = 0.01;
+      n3Running = true;
+    }
+
+    function drawNewton3() {
+      if (!c3 || !ctx3 || c3.width === 0) return;
+      const w = c3.width;
+      const h = c3.height;
+      ctx3.clearRect(0, 0, w, h);
+
+      if (n3Running) {
+        n3AnimProgress += 0.018;
+        if (n3AnimProgress >= 1) {
+          n3AnimProgress = 1;
+          n3Running = false;
+        }
+      }
+
+      const midX = w / 2;
+      const midY = h / 2 + 15;
+
+      if (n3Scene === 'bola') {
+        // Rumput lapangan
+        ctx3.fillStyle = '#15803d';
+        ctx3.fillRect(0, h - 42, w, 42);
+
+        const ballX = midX + 20 + n3AnimProgress * 150;
+        const footX = midX - 25 - n3AnimProgress * 22;
+
+        // Kaki penendang
+        ctx3.fillStyle = '#f97316';
+        ctx3.beginPath();
+        ctx3.roundRect(footX - 35, h - 75, 45, 28, 10);
+        ctx3.fill();
+
+        // Bola sepak
+        ctx3.fillStyle = '#ffffff';
+        ctx3.beginPath();
+        ctx3.arc(ballX, h - 62, 20, 0, Math.PI * 2);
+        ctx3.fill();
+        ctx3.strokeStyle = '#0f172a';
+        ctx3.lineWidth = 2.5;
+        ctx3.stroke();
+
+        // Panah Aksi & Reaksi
+        ctx3.fillStyle = '#fb7185';
+        ctx3.font = 'bold 14px Nunito';
+        ctx3.textAlign = 'center';
+        ctx3.fillText('Aksi: Kaki → Bola (F_A →)', midX + 85, 45);
+        ctx3.fillStyle = '#60a5fa';
+        ctx3.fillText('Reaksi: Bola → Kaki (← F_R)', midX - 85, 72);
+      } else if (n3Scene === 'perahu') {
+        // Air sungai
+        ctx3.fillStyle = '#0369a1';
+        ctx3.fillRect(0, h - 55, w, 55);
+
+        const boatX = midX - 30 + n3AnimProgress * 130;
+        const splashX = midX - 40 - n3AnimProgress * 90;
+
+        // Perahu
+        ctx3.fillStyle = '#d97706';
+        ctx3.beginPath();
+        ctx3.moveTo(boatX - 55, h - 55);
+        ctx3.lineTo(boatX + 55, h - 55);
+        ctx3.lineTo(boatX + 40, h - 35);
+        ctx3.lineTo(boatX - 40, h - 35);
+        ctx3.closePath();
+        ctx3.fill();
+
+        // Dayung & Air terdorong ke kiri
+        ctx3.fillStyle = '#bae6fd';
+        ctx3.beginPath();
+        ctx3.arc(splashX, h - 48, 12, 0, Math.PI * 2);
+        ctx3.fill();
+
+        ctx3.fillStyle = '#fb7185';
+        ctx3.font = 'bold 14px Nunito';
+        ctx3.textAlign = 'center';
+        ctx3.fillText('← Aksi (Dayung dorong air ke belakang)', midX - 75, 45);
+        ctx3.fillStyle = '#6ee7b7';
+        ctx3.fillText('Reaksi (Air dorong perahu maju) →', midX + 75, 72);
+      } else {
+        // Balon dilepas
+        const balloonX = midX - 20 + n3AnimProgress * 155;
+        const airX = midX - 65 - n3AnimProgress * 95;
+
+        // Semburan udara ke kiri (Aksi)
+        ctx3.fillStyle = 'rgba(186, 230, 253, 0.7)';
+        ctx3.beginPath();
+        ctx3.arc(airX, midY, 14, 0, Math.PI * 2);
+        ctx3.arc(airX - 22, midY - 6, 9, 0, Math.PI * 2);
+        ctx3.fill();
+
+        // Balon merah meluncur ke kanan (Reaksi)
+        ctx3.fillStyle = '#e11d48';
+        ctx3.beginPath();
+        ctx3.ellipse(balloonX, midY, 42, 28, 0, 0, Math.PI * 2);
+        ctx3.fill();
+
+        ctx3.fillStyle = '#fb7185';
+        ctx3.font = 'bold 14px Nunito';
+        ctx3.textAlign = 'center';
+        ctx3.fillText('← Aksi (Udara keluar ke belakang)', midX - 75, 45);
+        ctx3.fillStyle = '#fde047';
+        ctx3.fillText('Reaksi (Balon meluncur ke depan) →', midX + 75, 72);
+      }
+    }
+
+    function resizeAllSimCanvases() {
+      [c1, c2, c3].forEach(canvas => {
+        if (canvas && canvas.parentElement) {
+          const rect = canvas.parentElement.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+          }
+        }
+      });
+    }
+
+    function mainSimulationLoop() {
+      if (appState.currentPage === 'materi') {
+        if (activeMatTab === 1) drawNewton1();
+        else if (activeMatTab === 2) drawNewton2();
+        else if (activeMatTab === 3) drawNewton3();
+      }
+      requestAnimationFrame(mainSimulationLoop);
+    }
+
+    /* =========================================================================
+       5. GAME EDUKASI PID (MODE 1 LAYAR & 2 LAYAR SPLIT-SCREEN)
+       ========================================================================= */
+    const gameState = {
+      screenMode: 1, // 1 = Solo, 2 = 2 Layar Split-Screen PID
+      miniGame: 'adu_cepat',
+      tugPosition: 50,
+      p1Score: 0,
+      p2Score: 0,
+      qIndex: 0,
+      p1Index: 0,
+      p2Index: 0
+    };
+
+    let p1PuzzleBuilt = [];
+    let p2PuzzleBuilt = [];
+
+    const gameBank = {
+      adu_cepat: [
+        { q: 'Benda akan tetap diam atau bergerak lurus beraturan jika ΣF = 0 adalah bunyi...', opts: ['Hukum Newton 1', 'Hukum Newton 2', 'Hukum Newton 3', 'Hukum Archimedes'], ans: 0 },
+        { q: 'Rumus Hukum Newton 2 tentang percepatan adalah...', opts: ['ΣF = 0', 'ΣF = m · a', 'F_aksi = -F_reaksi', 'v = s / t'], ans: 1 },
+        { q: 'Jika gaya dorong pada kereta belanja diperbesar, maka percepatannya akan...', opts: ['Berkurang', 'Tetap nol', 'Bertambah besar', 'Berbalik arah'], ans: 2 },
+        { q: 'Penumpang terdorong ke depan saat mobil direm mendadak merupakan contoh...', opts: ['Hukum Newton 1 (Inersia)', 'Hukum Newton 2', 'Hukum Newton 3', 'Gaya gesek statis'], ans: 0 },
+        { q: 'Satuan SI untuk percepatan (a) adalah...', opts: ['Newton (N)', 'kilogram (kg)', 'meter per sekon kuadrat (m/s²)', 'Joule (J)'], ans: 2 },
+        { q: 'Sebuah kotak bermassa 5 kg diberi gaya 20 N. Percepatan kotak tersebut adalah...', opts: ['2 m/s²', '4 m/s²', '15 m/s²', '100 m/s²'], ans: 1 },
+        { q: 'Mendayung perahu ke belakang membuat perahu maju ke depan. Ini adalah penerapan...', opts: ['Hukum Newton 1', 'Hukum Newton 2', 'Hukum Newton 3 (Aksi-Reaksi)', 'Hukum Kelembaman'], ans: 2 },
+        { q: 'Gaya aksi dan reaksi selalu memiliki besar yang sama, arah berlawanan, dan bekerja pada...', opts: ['Satu benda yang sama', 'Dua benda yang berbeda', 'Benda diam saja', 'Benda tanpa massa'], ans: 1 }
+      ],
+      pilihan_gambar: [
+        {
+          prompt: 'Pilih gambar yang menunjukkan HUKUM NEWTON 1 (Kelembaman / Inersia)!',
+          cards: [
+            { icon: '🚗🛑', label: 'Mobil Direm Mendadak', isCorrect: true },
+            { icon: '🚀🔥', label: 'Roket Meluncur', isCorrect: false },
+            { icon: '🚣🌊', label: 'Mendayung Perahu', isCorrect: false },
+            { icon: '🎈💨', label: 'Balon Dilepas', isCorrect: false }
+          ]
+        },
+        {
+          prompt: 'Pilih gambar yang menunjukkan HUKUM NEWTON 2 (ΣF = m · a)!',
+          cards: [
+            { icon: '📘🪑', label: 'Buku Diam di Meja', isCorrect: false },
+            { icon: '🛒💨', label: 'Mendorong Kereta Belanja', isCorrect: true },
+            { icon: '⚽👟', label: 'Kaki Menendang Bola', isCorrect: false },
+            { icon: '🚗🛑', label: 'Penumpang Terdorong', isCorrect: false }
+          ]
+        },
+        {
+          prompt: 'Pilih gambar yang menunjukkan HUKUM NEWTON 3 (Aksi – Reaksi)!',
+          cards: [
+            { icon: '📘🪑', label: 'Buku Tetap Diam', isCorrect: false },
+            { icon: '📦📦', label: 'Kotak Massa Besar', isCorrect: false },
+            { icon: '🚣🌊', label: 'Mendayung Perahu', isCorrect: true },
+            { icon: '🚗➡️', label: 'Mobil Kecepatan Tetap', isCorrect: false }
+          ]
+        },
+        {
+          prompt: 'Manakah contoh lain dari HUKUM NEWTON 3 (Aksi – Reaksi)?',
+          cards: [
+            { icon: '🎈💨', label: 'Balon Udara Dilepas', isCorrect: true },
+            { icon: '📘🪑', label: 'Buku di Atas Meja', isCorrect: false },
+            { icon: '🛒📦', label: 'Troli Penuh Belanjaan', isCorrect: false },
+            { icon: '🚗🛑', label: 'Rem Mendadak', isCorrect: false }
+          ]
+        }
+      ],
+      puzzle: [
+        {
+          title: 'Susun Persamaan Hukum Newton 1 (Kelembaman)!',
+          target: ['Resultan Gaya', 'ΣF = 0', 'Diam atau GLB'],
+          pool: ['ΣF = 0', 'Diam atau GLB', 'Resultan Gaya', 'ΣF = m · a']
+        },
+        {
+          title: 'Susun Persamaan Hukum Newton 2 (Percepatan)!',
+          target: ['Resultan Gaya (ΣF)', '= Massa (m)', '× Percepatan (a)'],
+          pool: ['× Percepatan (a)', 'Resultan Gaya (ΣF)', '= Massa (m)', '= −F_reaksi']
+        },
+        {
+          title: 'Susun Pasangan Aksi – Reaksi (Hukum Newton 3)!',
+          target: ['Gaya Aksi (F_aksi)', '= −F_reaksi', 'Pada 2 Benda Berbeda'],
+          pool: ['Pada 2 Benda Berbeda', 'Gaya Aksi (F_aksi)', '= −F_reaksi', 'ΣF = 0']
+        }
+      ],
+      klasifikasi: [
+        { item: '🚗 Penumpang terdorong ke depan saat mobil direm mendadak', cat: '1' },
+        { item: '🚀 Roket meluncur ke angkasa dengan percepatan besar', cat: '2' },
+        { item: '⚽ Kaki menendang bola dan bola memberi gaya balik pada kaki', cat: '3' },
+        { item: '📘 Buku di atas meja tetap diam sampai ada gaya yang menggesernya', cat: '1' },
+        { item: '🛒 Kereta belanja kosong lebih cepat dipercepat daripada yang penuh', cat: '2' },
+        { item: '🎈 Udara keluar dari balon ke belakang, balon meluncur ke depan', cat: '3' }
+      ]
+    };
+
+    function setGameScreenMode(mode) {
+      playSound('click');
+      gameState.screenMode = mode;
+      gameState.tugPosition = 50;
+      gameState.p1Score = 0;
+      gameState.p2Score = 0;
+      gameState.qIndex = 0;
+      gameState.p1Index = 0;
+      gameState.p2Index = 0;
+      p1PuzzleBuilt = [];
+      p2PuzzleBuilt = [];
+
+      const b1 = document.getElementById('screen-mode-1');
+      const b2 = document.getElementById('screen-mode-2');
+      if (mode === 1) {
+        b1.className = 'btn-pid px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black flex items-center gap-2 bg-blue-700 text-white shadow';
+        b2.className = 'btn-pid px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black flex items-center gap-2 text-slate-700';
+      } else {
+        b2.className = 'btn-pid px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black flex items-center gap-2 bg-rose-600 text-white shadow';
+        b1.className = 'btn-pid px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black flex items-center gap-2 text-slate-700';
+      }
+      renderGameArena();
+    }
+
+    function selectMiniGame(mg) {
+      playSound('click');
+      gameState.miniGame = mg;
+      gameState.tugPosition = 50;
+      gameState.qIndex = 0;
+      gameState.p1Index = 0;
+      gameState.p2Index = 0;
+      p1PuzzleBuilt = [];
+      p2PuzzleBuilt = [];
+      renderGameArena();
+    }
+
+    function renderGameArena() {
+      const wrapper = document.getElementById('game-arena-wrapper');
+      const isSplit = gameState.screenMode === 2;
+      const mg = gameState.miniGame;
+
+      document.querySelectorAll('.mg-btn').forEach(btn => {
+        if (btn.id === `mg-btn-${mg}`) {
+          btn.classList.add('bg-blue-700', 'text-white', 'border-blue-700', 'shadow-md');
+          btn.classList.remove('bg-white', 'text-slate-800', 'border-slate-200');
+        } else {
+          btn.classList.remove('bg-blue-700', 'text-white', 'border-blue-700', 'shadow-md');
+          btn.classList.add('bg-white', 'text-slate-800', 'border-slate-200');
+        }
+      });
+
+      if (mg === 'adu_cepat') renderAduCepat(wrapper, isSplit);
+      else if (mg === 'pilihan_gambar') renderPilihanGambar(wrapper, isSplit);
+      else if (mg === 'puzzle') renderPuzzle(wrapper, isSplit);
+      else if (mg === 'klasifikasi') renderKlasifikasi(wrapper, isSplit);
+    }
+
+    // 1. ADU CEPAT
+    function renderAduCepat(wrapper, isSplit) {
+      const q = gameBank.adu_cepat[gameState.qIndex % gameBank.adu_cepat.length];
+      if (!isSplit) {
+        wrapper.innerHTML = `
+          <div class="max-w-3xl mx-auto space-y-6 py-2">
+            <div class="flex items-center justify-between bg-blue-50 p-4 rounded-2xl border border-blue-200">
+              <span class="font-black text-blue-900">⚡ Adu Cepat Solo — Soal #${gameState.qIndex + 1}</span>
+              <span class="px-4 py-1.5 rounded-full bg-blue-700 text-white font-black">Skor: ${gameState.p1Score}</span>
+            </div>
+            <div class="bg-slate-900 text-white p-6 sm:p-8 rounded-3xl text-center shadow-lg">
+              <h3 class="text-xl sm:text-2xl font-black leading-snug">${q.q}</h3>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              ${q.opts.map((opt, idx) => `
+                <button onclick="answerAduCepatSolo(${idx})" class="btn-pid p-4 sm:p-5 rounded-2xl bg-white hover:bg-blue-50 border-2 border-slate-200 hover:border-blue-600 font-extrabold text-base sm:text-lg text-slate-900 text-left flex items-center gap-3 shadow-sm">
+                  <span class="w-9 h-9 rounded-xl bg-blue-100 text-blue-800 flex items-center justify-center font-black shrink-0">${['A','B','C','D'][idx]}</span>
+                  <span>${opt}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        const winA = gameState.tugPosition <= 10;
+        const winB = gameState.tugPosition >= 90;
+        if (winA || winB) {
+          playSound('win');
+          wrapper.innerHTML = `
+            <div class="text-center py-12 space-y-5">
+              <div class="text-6xl">🏆</div>
+              <h3 class="text-3xl sm:text-4xl font-black text-slate-900">${winA ? 'PEMAIN 1 (TIM BIRU KIRI) MENANG!' : 'PEMAIN 2 (TIM MERAH KANAN) MENANG!'}</h3>
+              <p class="text-lg font-bold text-slate-600">Skor Akhir: Tim Kiri (${gameState.p1Score}) vs Tim Kanan (${gameState.p2Score})</p>
+              <button onclick="setGameScreenMode(2)" class="btn-pid px-8 py-4 rounded-2xl bg-blue-700 text-white font-black text-lg shadow-lg">🔄 Main Duel Lagi</button>
+            </div>
+          `;
+          return;
+        }
+
+        wrapper.innerHTML = `
+          <div class="space-y-4">
+            <div class="bg-slate-900 text-white p-4 rounded-2xl space-y-2">
+              <div class="flex justify-between text-xs sm:text-sm font-black">
+                <span class="text-sky-400">🔵 TIM KIRI (Skor: ${gameState.p1Score})</span>
+                <span class="text-amber-300">⚡ TARIK TAMBANG GAYA NEWTON ⚡</span>
+                <span class="text-rose-400">TIM KANAN (Skor: ${gameState.p2Score}) 🔴</span>
+              </div>
+              <div class="w-full h-6 bg-slate-700 rounded-full overflow-hidden relative flex">
+                <div style="width: ${100 - gameState.tugPosition}%" class="bg-gradient-to-r from-blue-600 to-sky-400 transition-all duration-300"></div>
+                <div style="width: ${gameState.tugPosition}%" class="bg-gradient-to-l from-rose-600 to-amber-400 transition-all duration-300"></div>
+                <div style="left: ${100 - gameState.tugPosition}%" class="absolute top-0 bottom-0 w-2 bg-white shadow-lg -ml-1 transition-all duration-300"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- PEMAIN 1 (KIRI) -->
+              <div class="bg-blue-50 border-4 border-blue-500 rounded-3xl p-4 sm:p-5 space-y-3">
+                <div class="flex justify-between items-center">
+                  <span class="px-3 py-1 rounded-full bg-blue-700 text-white text-xs font-black">LAYAR KIRI • PEMAIN 1</span>
+                  <span class="font-black text-blue-900">Poin: ${gameState.p1Score}</span>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-blue-200 text-center font-black text-slate-900 text-base sm:text-lg">${q.q}</div>
+                <div class="grid grid-cols-1 gap-2">
+                  ${q.opts.map((opt, idx) => `
+                    <button onclick="answerAduCepatDual(1, ${idx})" class="btn-pid py-3 px-4 rounded-2xl bg-white hover:bg-blue-100 border-2 border-blue-300 font-extrabold text-sm sm:text-base text-slate-900 text-left flex items-center gap-3">
+                      <span class="w-8 h-8 rounded-xl bg-blue-700 text-white flex items-center justify-center font-black shrink-0">${['A','B','C','D'][idx]}</span>
+                      <span>${opt}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- PEMAIN 2 (KANAN) -->
+              <div class="bg-rose-50 border-4 border-rose-500 rounded-3xl p-4 sm:p-5 space-y-3">
+                <div class="flex justify-between items-center">
+                  <span class="px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-black">LAYAR KANAN • PEMAIN 2</span>
+                  <span class="font-black text-rose-900">Poin: ${gameState.p2Score}</span>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-rose-200 text-center font-black text-slate-900 text-base sm:text-lg">${q.q}</div>
+                <div class="grid grid-cols-1 gap-2">
+                  ${q.opts.map((opt, idx) => `
+                    <button onclick="answerAduCepatDual(2, ${idx})" class="btn-pid py-3 px-4 rounded-2xl bg-white hover:bg-rose-100 border-2 border-rose-300 font-extrabold text-sm sm:text-base text-slate-900 text-left flex items-center gap-3">
+                      <span class="w-8 h-8 rounded-xl bg-rose-600 text-white flex items-center justify-center font-black shrink-0">${['A','B','C','D'][idx]}</span>
+                      <span>${opt}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function answerAduCepatSolo(idx) {
+      const q = gameBank.adu_cepat[gameState.qIndex % gameBank.adu_cepat.length];
+      if (idx === q.ans) {
+        playSound('correct');
+        gameState.p1Score += 10;
+        showToast('Tepat! +10 Poin', 'success');
+      } else {
+        playSound('wrong');
+        showToast(`Kurang tepat! Jawaban: ${q.opts[q.ans]}`, 'error');
+      }
+      gameState.qIndex++;
+      renderGameArena();
+    }
+
+    function answerAduCepatDual(player, idx) {
+      const q = gameBank.adu_cepat[gameState.qIndex % gameBank.adu_cepat.length];
+      if (idx === q.ans) {
+        playSound('correct');
+        if (player === 1) {
+          gameState.p1Score += 10;
+          gameState.tugPosition = Math.max(0, gameState.tugPosition - 15);
+          showToast('Tim Kiri Menarik Tambang! +10', 'success');
+        } else {
+          gameState.p2Score += 10;
+          gameState.tugPosition = Math.min(100, gameState.tugPosition + 15);
+          showToast('Tim Kanan Menarik Tambang! +10', 'success');
+        }
+        gameState.qIndex++;
+      } else {
+        playSound('wrong');
+        if (player === 1) gameState.tugPosition = Math.min(100, gameState.tugPosition + 8);
+        else gameState.tugPosition = Math.max(0, gameState.tugPosition - 8);
+      }
+      renderGameArena();
+    }
+
+    // 2. PILIHAN GAMBAR
+    function renderPilihanGambar(wrapper, isSplit) {
+      if (!isSplit) {
+        const item = gameBank.pilihan_gambar[gameState.p1Index % gameBank.pilihan_gambar.length];
+        wrapper.innerHTML = `
+          <div class="max-w-3xl mx-auto space-y-5">
+            <div class="flex items-center justify-between bg-emerald-50 p-4 rounded-2xl border border-emerald-200">
+              <span class="font-black text-emerald-900">🖼️ Pilihan Gambar Fenomena Hukum Newton</span>
+              <span class="px-4 py-1.5 rounded-full bg-emerald-700 text-white font-black">Skor: ${gameState.p1Score}</span>
+            </div>
+            <div class="bg-slate-900 text-white p-5 rounded-3xl text-center">
+              <h3 class="text-xl sm:text-2xl font-black">${item.prompt}</h3>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              ${item.cards.map(c => `
+                <button onclick="answerPilihanGambar(1, ${c.isCorrect})" class="btn-pid p-5 rounded-3xl bg-white hover:bg-emerald-50 border-2 border-slate-200 hover:border-emerald-600 flex flex-col items-center text-center shadow-sm">
+                  <div class="text-4xl sm:text-5xl mb-3">${c.icon}</div>
+                  <div class="text-sm sm:text-base font-black text-slate-900">${c.label}</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        const it1 = gameBank.pilihan_gambar[gameState.p1Index % gameBank.pilihan_gambar.length];
+        const it2 = gameBank.pilihan_gambar[gameState.p2Index % gameBank.pilihan_gambar.length];
+        wrapper.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-blue-50 border-4 border-blue-500 rounded-3xl p-4 space-y-3">
+              <div class="flex justify-between items-center">
+                <span class="px-3 py-1 rounded-full bg-blue-700 text-white text-xs font-black">PEMAIN 1 (KIRI)</span>
+                <span class="font-black text-blue-900 text-lg">Skor: ${gameState.p1Score}</span>
+              </div>
+              <div class="bg-white p-3.5 rounded-2xl border border-blue-200 text-center font-black text-slate-900 text-sm sm:text-base">${it1.prompt}</div>
+              <div class="grid grid-cols-2 gap-2.5">
+                ${it1.cards.map(c => `
+                  <button onclick="answerPilihanGambar(1, ${c.isCorrect})" class="btn-pid p-3.5 rounded-2xl bg-white hover:bg-blue-100 border-2 border-blue-200 flex flex-col items-center text-center">
+                    <div class="text-3xl mb-1.5">${c.icon}</div>
+                    <div class="text-xs sm:text-sm font-extrabold text-slate-800">${c.label}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="bg-rose-50 border-4 border-rose-500 rounded-3xl p-4 space-y-3">
+              <div class="flex justify-between items-center">
+                <span class="px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-black">PEMAIN 2 (KANAN)</span>
+                <span class="font-black text-rose-900 text-lg">Skor: ${gameState.p2Score}</span>
+              </div>
+              <div class="bg-white p-3.5 rounded-2xl border border-rose-200 text-center font-black text-slate-900 text-sm sm:text-base">${it2.prompt}</div>
+              <div class="grid grid-cols-2 gap-2.5">
+                ${it2.cards.map(c => `
+                  <button onclick="answerPilihanGambar(2, ${c.isCorrect})" class="btn-pid p-3.5 rounded-2xl bg-white hover:bg-rose-100 border-2 border-rose-200 flex flex-col items-center text-center">
+                    <div class="text-3xl mb-1.5">${c.icon}</div>
+                    <div class="text-xs sm:text-sm font-extrabold text-slate-800">${c.label}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function answerPilihanGambar(player, isCorrect) {
+      if (isCorrect) {
+        playSound('correct');
+        if (player === 1) { gameState.p1Score += 10; gameState.p1Index++; }
+        else { gameState.p2Score += 10; gameState.p2Index++; }
+        showToast(`Pemain ${player} Benar! +10 Poin`, 'success');
+      } else {
+        playSound('wrong');
+        showToast(`Pemain ${player} salah gambar, coba lagi!`, 'error');
+      }
+      renderGameArena();
+    }
+
+    // 3. SUSUN PUZZLE
+    function renderPuzzle(wrapper, isSplit) {
+      const renderSide = (playerNum, pIdx, builtArr, color) => {
+        const puz = gameBank.puzzle[pIdx % gameBank.puzzle.length];
+        return `
+          <div class="bg-${color}-50 border-4 border-${color}-500 rounded-3xl p-4 sm:p-5 space-y-4">
+            <div class="flex justify-between items-center">
+              <span class="px-3 py-1 rounded-full bg-${color}-700 text-white text-xs font-black">PEMAIN ${playerNum}</span>
+              <span class="font-black text-${color}-900">Skor: ${playerNum === 1 ? gameState.p1Score : gameState.p2Score}</span>
+            </div>
+            <h4 class="text-base sm:text-lg font-black text-slate-900 text-center bg-white p-3 rounded-2xl border border-${color}-200">🧩 ${puz.title}</h4>
+            <div class="grid grid-cols-3 gap-2 bg-white p-3 rounded-2xl border-2 border-dashed border-${color}-300 min-h-[72px] items-center">
+              ${[0, 1, 2].map(slot => `
+                <div class="p-2.5 rounded-xl text-center text-xs sm:text-sm font-black ${builtArr[slot] ? `bg-${color}-700 text-white shadow` : 'bg-slate-100 text-slate-400'}">
+                  ${builtArr[slot] || `Bagian ${slot + 1}`}
+                </div>
+              `).join('')}
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              ${puz.pool.map(piece => `
+                <button onclick="pickPuzzlePiece(${playerNum}, '${piece}')" class="btn-pid p-3 rounded-2xl bg-white hover:bg-${color}-100 border-2 border-${color}-300 font-extrabold text-xs sm:text-sm text-slate-900 shadow-sm">
+                  ${piece}
+                </button>
+              `).join('')}
+            </div>
+            <div class="flex justify-end">
+              <button onclick="resetPlayerPuzzle(${playerNum})" class="text-xs font-extrabold text-slate-600 underline">Reset Susunan</button>
+            </div>
+          </div>
+        `;
+      };
+
+      if (!isSplit) {
+        wrapper.innerHTML = `<div class="max-w-2xl mx-auto">${renderSide(1, gameState.p1Index, p1PuzzleBuilt, 'blue')}</div>`;
+      } else {
+        wrapper.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${renderSide(1, gameState.p1Index, p1PuzzleBuilt, 'blue')}
+            ${renderSide(2, gameState.p2Index, p2PuzzleBuilt, 'rose')}
+          </div>
+        `;
+      }
+    }
+
+    function pickPuzzlePiece(player, piece) {
+      playSound('click');
+      const pIdx = player === 1 ? gameState.p1Index : gameState.p2Index;
+      const puz = gameBank.puzzle[pIdx % gameBank.puzzle.length];
+      const built = player === 1 ? p1PuzzleBuilt : p2PuzzleBuilt;
+
+      if (built.length < 3) built.push(piece);
+      if (built.length === 3) {
+        if (built.every((v, i) => v === puz.target[i])) {
+          playSound('correct');
+          if (player === 1) { gameState.p1Score += 15; gameState.p1Index++; p1PuzzleBuilt = []; }
+          else { gameState.p2Score += 15; gameState.p2Index++; p2PuzzleBuilt = []; }
+          showToast(`Puzzle Pemain ${player} Tepat! +15 Poin`, 'success');
+        } else {
+          playSound('wrong');
+          showToast(`Urutan puzzle Pemain ${player} belum tepat!`, 'error');
+          if (player === 1) p1PuzzleBuilt = [];
+          else p2PuzzleBuilt = [];
+        }
+      }
+      renderGameArena();
+    }
+
+    function resetPlayerPuzzle(player) {
+      playSound('click');
+      if (player === 1) p1PuzzleBuilt = [];
+      else p2PuzzleBuilt = [];
+      renderGameArena();
+    }
+
+    // 4. KLASIFIKASI KILAT (HUKUM 1, 2, ATAU 3)
+    function renderKlasifikasi(wrapper, isSplit) {
+      const renderSort = (playerNum, pIdx, color) => {
+        const card = gameBank.klasifikasi[pIdx % gameBank.klasifikasi.length];
+        return `
+          <div class="bg-${color}-50 border-4 border-${color}-500 rounded-3xl p-5 space-y-5 text-center">
+            <div class="flex justify-between items-center">
+              <span class="px-3 py-1 rounded-full bg-${color}-700 text-white text-xs font-black">PEMAIN ${playerNum}</span>
+              <span class="font-black text-${color}-900 text-lg">Skor: ${playerNum === 1 ? gameState.p1Score : gameState.p2Score}</span>
+            </div>
+            <div class="bg-white p-6 rounded-3xl border-2 border-${color}-200 shadow-md">
+              <span class="text-xs font-extrabold uppercase text-slate-400 block mb-1">Termasuk Hukum Newton ke Berapa?</span>
+              <h4 class="text-base sm:text-xl font-black text-slate-900">${card.item}</h4>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <button onclick="answerKlasifikasi(${playerNum}, '1')" class="btn-pid p-4 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white font-black text-sm sm:text-base shadow">
+                Hukum 1<br><span class="text-[11px] font-normal">ΣF = 0</span>
+              </button>
+              <button onclick="answerKlasifikasi(${playerNum}, '2')" class="btn-pid p-4 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-sm sm:text-base shadow">
+                Hukum 2<br><span class="text-[11px] font-normal">ΣF = m·a</span>
+              </button>
+              <button onclick="answerKlasifikasi(${playerNum}, '3')" class="btn-pid p-4 rounded-2xl bg-rose-700 hover:bg-rose-800 text-white font-black text-sm sm:text-base shadow">
+                Hukum 3<br><span class="text-[11px] font-normal">Aksi-Reaksi</span>
+              </button>
+            </div>
+          </div>
+        `;
+      };
+
+      if (!isSplit) {
+        wrapper.innerHTML = `<div class="max-w-2xl mx-auto">${renderSort(1, gameState.p1Index, 'blue')}</div>`;
+      } else {
+        wrapper.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${renderSort(1, gameState.p1Index, 'blue')}
+            ${renderSort(2, gameState.p2Index, 'rose')}
+          </div>
+        `;
+      }
+    }
+
+    function answerKlasifikasi(player, cat) {
+      const pIdx = player === 1 ? gameState.p1Index : gameState.p2Index;
+      const card = gameBank.klasifikasi[pIdx % gameBank.klasifikasi.length];
+      if (cat === card.cat) {
+        playSound('correct');
+        if (player === 1) { gameState.p1Score += 10; gameState.p1Index++; }
+        else { gameState.p2Score += 10; gameState.p2Index++; }
+        showToast(`Pemain ${player} Benar! +10 Poin`, 'success');
+      } else {
+        playSound('wrong');
+        showToast(`Pemain ${player} keliru, coba pilih hukum yang lain!`, 'error');
+      }
+      renderGameArena();
+    }
+
+    /* =========================================================================
+       6. SOAL LATIHAN & EVALUASI (10 PILIHAN GANDA + 5 ISIAN SINGKAT)
+       ========================================================================= */
+    const mcqQuestions = [
+      {
+        q: 'Sebuah buku diletakkan diam di atas meja dan tidak ada gaya luar yang menggesernya. Resultan gaya yang bekerja pada buku tersebut memenuhi persamaan...',
+        opts: ['ΣF = 0', 'ΣF = m · a', 'F_aksi = -F_reaksi', 'ΣF > 0'],
+        ans: 0,
+        exp: 'Sesuai Hukum Newton 1 (Kelembaman), benda yang tetap diam memiliki resultan gaya ΣF = 0.'
+      },
+      {
+        q: 'Ketika kita naik mobil yang melaju kencang lalu tiba-tiba direm mendadak, tubuh kita akan terdorong ke depan. Peristiwa ini dijelaskan oleh...',
+        opts: ['Hukum Newton 1 (Kelembaman/Inersia)', 'Hukum Newton 2 (Percepatan)', 'Hukum Newton 3 (Aksi-Reaksi)', 'Hukum Gravitasi Umum'],
+        ans: 0,
+        exp: 'Tubuh penumpang cenderung mempertahankan keadaan geraknya ke depan (kelembaman) saat mobil berhenti mendadak.'
+      },
+      {
+        q: 'Menurut Hukum Newton 2, percepatan (a) yang dialami suatu benda adalah...',
+        opts: [
+          'Berbanding terbalik dengan resultan gaya dan sebanding dengan massanya',
+          'Sebanding dengan resultan gaya dan berbanding terbalik dengan massanya',
+          'Selalu sama dengan nol meskipun diberi gaya besar',
+          'Berlawanan arah dengan arah resultan gaya'
+        ],
+        ans: 1,
+        exp: 'Bunyi Hukum Newton 2: Percepatan suatu benda sebanding dengan resultan gaya (ΣF) dan berbanding terbalik dengan massanya (m).'
+      },
+      {
+        q: 'Sebuah peti kayu bermassa 10 kg didorong dengan gaya sebesar 50 N di atas lantai licin. Berapakah percepatan yang dialami peti tersebut?',
+        opts: ['0,2 m/s²', '5 m/s²', '40 m/s²', '500 m/s²'],
+        ans: 1,
+        exp: 'Diketahui ΣF = 50 N dan m = 10 kg. Maka a = ΣF / m = 50 / 10 = 5 m/s².'
+      },
+      {
+        q: 'Perhatikan pernyataan berikut tentang Hukum Newton 2: (1) Jika gaya diperbesar maka percepatan bertambah, (2) Jika massa diperbesar maka percepatan berkurang, (3) Arah percepatan berlawanan dengan arah gaya. Pernyataan yang benar ditunjukkan nomor...',
+        opts: ['(1) dan (2)', '(1) dan (3)', '(2) dan (3)', '(1), (2), dan (3)'],
+        ans: 0,
+        exp: 'Pernyataan (1) dan (2) benar. Arah percepatan selalu searah (sama) dengan arah resultan gaya.'
+      },
+      {
+        q: 'Saat seorang anak mendayung perahu, dayung mendorong air ke belakang sehingga perahu bergerak maju ke depan. Gaya dorong air terhadap perahu merupakan gaya...',
+        opts: ['Aksi', 'Reaksi', 'Kelembaman', 'Berat'],
+        ans: 1,
+        exp: 'Dayung mendorong air ke belakang adalah gaya aksi, sedangkan air mendorong perahu maju ke depan adalah gaya reaksi.'
+      },
+      {
+        q: 'Manakah pernyataan yang tepat mengenai sifat pasangan gaya aksi dan reaksi pada Hukum Newton 3?',
+        opts: [
+          'Besarnya berbeda, arahnya sama, bekerja pada satu benda',
+          'Besarnya sama, arahnya sama, bekerja pada dua benda berbeda',
+          'Besarnya sama, arahnya berlawanan, bekerja pada dua benda yang berbeda',
+          'Besarnya sama, arahnya berlawanan, bekerja pada satu benda yang sama'
+        ],
+        ans: 2,
+        exp: 'Hukum Newton 3: F_aksi = -F_reaksi (besarnya sama, arahnya berlawanan, dan bekerja pada dua benda yang berbeda).'
+      },
+      {
+        q: 'Sebuah balon yang telah ditiup lalu dilepaskan ikatannya akan meluncur cepat ke depan karena udara menyembur keluar ke belakang. Fenomena ini menerapkan...',
+        opts: ['Hukum Newton 1', 'Hukum Newton 2', 'Hukum Newton 3', 'Hukum Kekekalan Energi'],
+        ans: 2,
+        exp: 'Udara keluar ke belakang (aksi) mendorong balon meluncur ke depan (reaksi) sesuai Hukum Newton 3.'
+      },
+      {
+        q: 'Dalam Sistem Internasional (SI), pasangan besaran dan satuan yang benar berikut ini adalah...',
+        opts: [
+          'Gaya (kg), Massa (N), Percepatan (m/s)',
+          'Gaya (N), Massa (kg), Percepatan (m/s²)',
+          'Gaya (m/s²), Massa (N), Percepatan (kg)',
+          'Gaya (N), Massa (gram), Percepatan (km/jam)'
+        ],
+        ans: 1,
+        exp: 'Satuan SI: Gaya (F) = Newton (N), Massa (m) = kilogram (kg), Percepatan (a) = meter per sekon kuadrat (m/s²).'
+      },
+      {
+        q: 'Dua buah kereta belanja didorong dengan gaya yang sama besar. Kereta A kosong (massa 10 kg), sedangkan Kereta B penuh barang (massa 30 kg). Perbandingan percepatan yang terjadi adalah...',
+        opts: [
+          'Percepatan Kereta A lebih besar daripada Kereta B',
+          'Percepatan Kereta B lebih besar daripada Kereta A',
+          'Percepatan kedua kereta sama besar',
+          'Kedua kereta tidak mengalami percepatan'
+        ],
+        ans: 0,
+        exp: 'Karena massa Kereta A lebih kecil dan gaya dorongnya sama, maka percepatan Kereta A lebih besar (a berbanding terbalik dengan m).'
+      }
+    ];
+
+    const essayQuestions = [
+      {
+        q: 'Nama lain dari Hukum Newton 1 adalah Hukum Kelembaman atau...',
+        accepted: ['inersia'],
+        sample: 'Inersia'
+      },
+      {
+        q: 'Sebuah benda bermassa 4 kg bergerak dengan percepatan 3 m/s². Resultan gaya (ΣF) yang bekerja pada benda tersebut adalah ... Newton.',
+        accepted: ['12', '12 n', '12 newton'],
+        sample: '12 (ΣF = m · a = 4 × 3 = 12 N)'
+      },
+      {
+        q: 'Ketika kaki menendang bola ke arah kanan (gaya aksi), bola memberikan gaya ... pada kaki ke arah kiri.',
+        accepted: ['reaksi', 'gaya reaksi'],
+        sample: 'Reaksi (gaya reaksi)'
+      },
+      {
+        q: 'Satuan Sistem Internasional (SI) untuk besaran Gaya (F) adalah...',
+        accepted: ['newton', 'n'],
+        sample: 'Newton (N)'
+      },
+      {
+        q: 'Pada Hukum Newton 2, jika massa suatu benda diperbesar sementara gaya dorongnya tetap, maka percepatan benda akan...',
+        accepted: ['berkurang', 'mengecil', 'lebih kecil', 'menurun'],
+        sample: 'Berkurang (mengecil)'
+      }
+    ];
+
+    let studentMcqAnswers = new Array(10).fill(null);
+    let studentEssayAnswers = new Array(5).fill('');
+    let isQuizSubmitted = false;
+
+    function renderQuiz() {
+      const mcqContainer = document.getElementById('mcq-container');
+      mcqContainer.innerHTML = mcqQuestions.map((item, qIdx) => `
+        <div class="p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200 space-y-3">
+          <div class="flex items-start gap-3">
+            <span class="w-8 h-8 rounded-xl bg-blue-700 text-white font-black text-sm flex items-center justify-center shrink-0 mt-0.5">${qIdx + 1}</span>
+            <p class="text-sm sm:text-base font-extrabold text-slate-900 leading-relaxed">${item.q}</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pl-0 sm:pl-11">
+            ${item.opts.map((opt, oIdx) => {
+              const selected = studentMcqAnswers[qIdx] === oIdx;
+              let btnClass = selected
+                ? 'bg-blue-700 text-white border-blue-700 shadow'
+                : 'bg-white hover:bg-blue-50 text-slate-800 border-slate-200';
+
+              if (isQuizSubmitted) {
+                if (oIdx === item.ans) btnClass = 'bg-emerald-600 text-white border-emerald-600 shadow';
+                else if (selected && oIdx !== item.ans) btnClass = 'bg-rose-600 text-white border-rose-600';
+              }
+
+              return `
+                <button type="button" ${isQuizSubmitted ? 'disabled' : ''} onclick="selectMcqOption(${qIdx}, ${oIdx})"
+                  class="btn-pid p-3.5 rounded-xl border-2 text-left text-xs sm:text-sm font-bold flex items-center gap-2.5 ${btnClass}">
+                  <span class="w-7 h-7 rounded-lg ${selected || (isQuizSubmitted && oIdx === item.ans) ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'} font-black flex items-center justify-center shrink-0">
+                    ${['A','B','C','D'][oIdx]}
+                  </span>
+                  <span>${opt}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+          ${isQuizSubmitted ? `
+            <div class="ml-0 sm:ml-11 p-3 rounded-xl text-xs sm:text-sm font-semibold ${studentMcqAnswers[qIdx] === item.ans ? 'bg-emerald-100 text-emerald-950' : 'bg-amber-100 text-amber-950'}">
+              <strong>Pembahasan:</strong> ${item.exp}
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+
+      const essayContainer = document.getElementById('essay-container');
+      essayContainer.innerHTML = essayQuestions.map((item, eIdx) => {
+        const num = 11 + eIdx;
+        const userVal = studentEssayAnswers[eIdx] || '';
+        const cleanVal = userVal.trim().toLowerCase();
+        const isCorrect = isQuizSubmitted && item.accepted.some(acc => cleanVal === acc || cleanVal.includes(acc));
+        return `
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200 space-y-3">
+            <div class="flex items-start gap-3">
+              <span class="w-8 h-8 rounded-xl bg-emerald-700 text-white font-black text-sm flex items-center justify-center shrink-0 mt-0.5">${num}</span>
+              <p class="text-sm sm:text-base font-extrabold text-slate-900 leading-relaxed">${item.q}</p>
+            </div>
+            <div class="pl-0 sm:pl-11">
+              <input type="text" ${isQuizSubmitted ? 'disabled' : ''} value="${userVal.replace(/"/g, '&quot;')}"
+                oninput="updateEssayInput(${eIdx}, this.value)"
+                placeholder="Ketik jawaban singkat di sini..."
+                class="w-full sm:w-96 px-4 py-3 rounded-xl border-2 ${isQuizSubmitted ? (isCorrect ? 'border-emerald-500 bg-emerald-50' : 'border-rose-500 bg-rose-50') : 'border-slate-300 bg-white focus:border-emerald-600'} font-extrabold text-sm sm:text-base text-slate-900 focus:outline-none" />
+              ${isQuizSubmitted ? `
+                <p class="mt-2 text-xs sm:text-sm font-bold ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}">
+                  ${isCorrect ? '✅ Jawaban Benar!' : `❌ Kunci Jawaban: ${item.sample}`}
+                </p>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateQuizProgress();
+    }
+
+    function selectMcqOption(qIdx, oIdx) {
+      playSound('click');
+      studentMcqAnswers[qIdx] = oIdx;
+      renderQuiz();
+    }
+
+    function updateEssayInput(eIdx, val) {
+      studentEssayAnswers[eIdx] = val;
+      updateQuizProgress();
+    }
+
+    function updateQuizProgress() {
+      const mcqCount = studentMcqAnswers.filter(v => v !== null).length;
+      const essayCount = studentEssayAnswers.filter(v => v.trim().length > 0).length;
+      document.getElementById('quiz-progress-text').textContent = `${mcqCount + essayCount} / 15`;
+    }
+
+    function submitQuiz() {
+      const mcqCount = studentMcqAnswers.filter(v => v !== null).length;
+      const essayCount = studentEssayAnswers.filter(v => v.trim().length > 0).length;
+
+      if (mcqCount + essayCount < 15) {
+        showToast(`Masih ada ${15 - (mcqCount + essayCount)} soal belum terjawab!`, 'warning');
+      }
+
+      isQuizSubmitted = true;
+      let correctTotal = 0;
+
+      mcqQuestions.forEach((item, idx) => {
+        if (studentMcqAnswers[idx] === item.ans) correctTotal++;
+      });
+
+      essayQuestions.forEach((item, idx) => {
+        const ans = (studentEssayAnswers[idx] || '').trim().toLowerCase();
+        if (ans && item.accepted.some(acc => ans === acc || ans.includes(acc))) {
+          correctTotal++;
+        }
+      });
+
+      const score100 = Math.round((correctTotal / 15) * 100);
+      appState.quizScore = score100;
+      appState.quizCorrectCount = correctTotal;
+
+      playSound(score100 >= 75 ? 'win' : 'correct');
+      renderQuiz();
+
+      const banner = document.getElementById('quiz-result-banner');
+      banner.classList.remove('hidden');
+      document.getElementById('result-score-val').textContent = score100;
+      document.getElementById('result-detail-count').textContent = `Benar: ${correctTotal} dari 15 soal`;
+      document.getElementById('result-student-info').textContent =
+        `Siswa: ${appState.student.name} | Kelas: ${appState.student.kelas} | No. Absen: ${appState.student.absen}`;
+
+      let pred = 'Terus Berlatih!';
+      if (score100 >= 90) pred = 'Sangat Istimewa! 🌟';
+      else if (score100 >= 75) pred = 'Kompeten & Bagus! 👏';
+      else if (score100 >= 60) pred = 'Cukup Baik, Tingkatkan Lagi! 💪';
+      document.getElementById('result-predicate').textContent = pred;
+
+      banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      showToast(`Evaluasi selesai! Nilai akhir kamu: ${score100}`, 'success');
+    }
+
+    function resetQuiz() {
+      playSound('click');
+      studentMcqAnswers = new Array(10).fill(null);
+      studentEssayAnswers = new Array(5).fill('');
+      isQuizSubmitted = false;
+      appState.quizScore = null;
+      document.getElementById('quiz-result-banner').classList.add('hidden');
+      renderQuiz();
+      showToast('Soal latihan direset', 'info');
+    }
+
+    /* =========================================================================
+       7. REFLEKSI PEMBELAJARAN & KARTU LAPORAN
+       ========================================================================= */
+    const reflectionTopics = [
+      'Memahami Hukum Newton 1 (Kelembaman / Inersia, ΣF = 0)',
+      'Memahami Hukum Newton 2 (Percepatan, ΣF = m · a)',
+      'Memahami Hukum Newton 3 (Aksi – Reaksi, F_aksi = −F_reaksi)',
+      'Menggunakan Satuan SI (Newton, kilogram, m/s²) dengan tepat'
+    ];
+
+    function initReflectionForm() {
+      const list = document.getElementById('reflection-checklist');
+      list.innerHTML = reflectionTopics.map((topic, idx) => `
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <span class="text-xs sm:text-sm font-bold text-slate-800">${topic}</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${['Belum Paham', 'Cukup Paham', 'Sangat Paham'].map(level => `
+              <button type="button" onclick="setTopicLevel(${idx}, '${level}', this)"
+                class="topic-lvl-btn-${idx} btn-pid px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold border border-slate-300 bg-white text-slate-700">
+                ${level}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setTopicLevel(idx, level, btnEl) {
+      playSound('click');
+      appState.reflection.topics[idx] = level;
+      document.querySelectorAll(`.topic-lvl-btn-${idx}`).forEach(b => {
+        b.classList.remove('bg-blue-700', 'text-white', 'border-blue-700');
+        b.classList.add('bg-white', 'text-slate-700');
+      });
+      btnEl.classList.remove('bg-white', 'text-slate-700');
+      btnEl.classList.add('bg-blue-700', 'text-white', 'border-blue-700');
+    }
+
+    function selectMood(moodText, btnEl) {
+      playSound('click');
+      appState.reflection.mood = moodText;
+      document.querySelectorAll('.mood-btn').forEach(b => {
+        b.classList.remove('border-blue-600', 'bg-blue-50', 'ring-2', 'ring-blue-300');
+      });
+      if (btnEl) btnEl.classList.add('border-blue-600', 'bg-blue-50', 'ring-2', 'ring-blue-300');
+    }
+
+    function syncReflectionIdentity() {
+      document.getElementById('card-ref-name').textContent = appState.student.name;
+      document.getElementById('card-ref-class').textContent = `Kelas ${appState.student.kelas} / Absen ${appState.student.absen}`;
+      document.getElementById('card-ref-game').textContent = `${gameState.p1Score + gameState.p2Score} Poin`;
+      document.getElementById('card-ref-score').textContent =
+        appState.quizScore !== null ? `${appState.quizScore} / 100 (${appState.quizCorrectCount}/15 Benar)` : 'Belum dikerjakan';
+    }
+
+    function generateReflectionCard() {
+      playSound('win');
+      syncReflectionIdentity();
+
+      const ans1 = document.getElementById('ref-q1').value.trim() || 'Belum diisi oleh siswa.';
+      const ans2 = document.getElementById('ref-q2').value.trim() || 'Belum diisi oleh siswa.';
+
+      document.getElementById('card-ref-mood').textContent = appState.reflection.mood;
+      document.getElementById('card-ref-ans1').textContent = ans1;
+      document.getElementById('card-ref-ans2').textContent = ans2;
+
+      const topicsContainer = document.getElementById('card-ref-topics');
+      topicsContainer.innerHTML = reflectionTopics.map((t, i) => {
+        const status = appState.reflection.topics[i] || 'Sangat Paham';
+        return `<div class="flex justify-between items-center py-1 border-b border-slate-100">
+          <span class="truncate pr-2">• ${t}</span>
+          <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-900 shrink-0">${status}</span>
+        </div>`;
+      }).join('');
+
+      showToast('Kartu Laporan & Refleksi siap ditampilkan / dicetak!', 'success');
+    }
+
+    /* =========================================================================
+       8. INISIALISASI SAAT HALAMAN DIMUAT
+       ========================================================================= */
+    window.addEventListener('resize', resizeAllSimCanvases);
+
+    window.onload = function () {
+      populateAbsenOptions();
+      navigateTo('login');
+      switchMateriTab(1);
+      updateNewton2Params();
+      calculateNewton2Mini();
+      renderQuiz();
+      initReflectionForm();
+      resizeAllSimCanvases();
+      mainSimulationLoop();
+    };
+  </script>
+</body>
+</html>
